@@ -1,5 +1,11 @@
-// Local server: serves the app and the API on one port.
+// Entry point. On Vercel the exported app runs as a function and public/ is served from the CDN.
+// Locally it also serves public/ and listens on PORT.
 import { createApp } from './src/app.js';
 
-const port = Number(process.env.PORT) || 3000;
-createApp({ serveStatic: true }).listen(port, () => console.log(`FORME running at http://localhost:${port}`));
+const app = createApp({ serveStatic: true });
+export default app;
+
+if (!process.env.VERCEL) {
+  const port = Number(process.env.PORT) || 3000;
+  app.listen(port, () => console.log(`FORME running at http://localhost:${port}`));
+}
