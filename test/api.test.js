@@ -4,7 +4,7 @@ process.env.PGLITE_DIR = '';          // in-memory database for tests
 delete process.env.DATABASE_URL;
 delete process.env.ANTHROPIC_API_KEY;
 delete process.env.ANTHROPIC_AUTH_TOKEN;
-const { createApp } = await import('../src/app.js');
+const { createApp } = await import('../src/routes.js');
 
 let base;
 before(async () => {

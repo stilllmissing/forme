@@ -17,7 +17,7 @@
 
 ## Stack
 
-- Node.js 22+ and Express 5 (`src/app.js`), deployed on Vercel with its Express support (`server.js` is the entry).
+- Node.js 22+ and Express 5 (`src/routes.js`), deployed on Vercel with its Express support (`server.js` is the entry).
 - Postgres via `DATABASE_URL`. Locally it falls back to [PGlite](https://pglite.dev), an embedded Postgres, with no setup.
 - The Claude API through the official Anthropic SDK (`src/ai.js`), for photo tagging, outfit generation and inspo recreation.
 - A framework-free frontend in `public/`, served as static files.
