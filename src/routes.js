@@ -19,7 +19,7 @@ export const SECURITY_HEADERS = {
 const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const ipOf = req => req.ip || 'unknown';
 
-export function createApp({ serveStatic = false } = {}) {
+export function createApp() {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
@@ -176,8 +176,6 @@ export function createApp({ serveStatic = false } = {}) {
 
   api.use((req, res) => res.status(404).json({ error: 'Not found.' }));
   app.use('/api', api);
-
-  if (serveStatic) app.use(express.static('public', { extensions: ['html'] }));
 
   // Errors: known ones carry a status; anything else is logged and hidden.
   app.use((err, req, res, _next) => {
