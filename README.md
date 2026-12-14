@@ -1,28 +1,60 @@
 # FORME
 
-**Personal style, digitized.**
-
-FORME is a digital wardrobe and AI personal styling app. Catalog your clothes, build outfits by hand or with an AI stylist, recreate looks from inspiration photos, plan the week and keep an outfit-of-the-day diary.
+**Personal style, digitized.** A digital wardrobe with an AI stylist: catalog your clothes, build outfits on a mix-and-match canvas, recreate looks from inspiration photos using what you already own, plan the week and keep an outfit diary.
 
 ## Features
 
-- **Today**: daily look prompt, planned outfit, least-worn pieces to rediscover, the week ahead
-- **Closet**: photo scanning with background cutout and AI tagging, brand autocomplete, filters, sorting, favorites, archive, laundry/repair status
-- **Atelier**:
-  - **Canvas**: mix-and-match outfit builder with locks and shuffle
-  - **Stylist**: AI outfits from what you own
-  - **Inspo**: upload a picture and rebuild the look from your closet
-  - **Lookbook**: saved looks
-- **Diary**: calendar of logged and planned outfits, ratings, notes and photos; wear counts come from logged outfits
-- **Profile**: sign-up and profile, style preferences, wardrobe insights, haptics setting, export and delete data
+- **Accounts.** Sign up with email, password and a unique @username. Sessions use httpOnly cookies.
+- **Closet.** Photograph a piece and FORME cuts it out from a plain background. The AI stylist fills in the details and marks anything it isn't sure about. Brand autocomplete works offline.
+- **Atelier.**
+  - Canvas: build looks by swiping slots and locking pieces.
+  - AI stylist: generates looks from a request, keeps locked pieces and says honestly when the closet can't do it.
+  - Inspo: upload a photo and it's rebuilt from your closet.
+  - Lookbook: your saved looks.
+- **Diary and plans.** Log outfits of the day, plan the week and see wear counts and cost per wear.
+- **Private photos.** Photos are stored in the database and only served to the account that uploaded them.
+- **Explore first.** Without an account the app runs in the browser alone. Anything you added moves into your account when you sign up.
 
-Design: liquid-glass interface in the FORME palette (Onyx, Porcelain, Silver, Oxblood, Citron), Archivo + DM Sans, view transitions between tabs, a branded preloader and haptic feedback.
+## Stack
 
-## Files
+- Node.js 22+ and Express 5 (`src/app.js`), deployed on Vercel as a single function (`api/index.js`).
+- Postgres via `DATABASE_URL`. Locally it falls back to [PGlite](https://pglite.dev), an embedded Postgres, with no setup.
+- The Claude API through the official Anthropic SDK (`src/ai.js`), for photo tagging, outfit generation and inspo recreation.
+- A framework-free frontend in `public/`, served as static files.
 
-- `index.html`: the whole app (HTML, CSS and JavaScript in one file)
-- `logo.png`: FORME wordmark with a transparent background
+## Run locally
 
-## Running it
+```bash
+npm install
+```
 
-The app is built to run as a Claude artifact, which provides storage, photo uploads and AI. Opened as a plain web page (`index.html` in a browser), it still works. Data saves in that browser, and AI features show a notice that they are unavailable.
+```bash
+cp .env.example .env.local   # optional: add ANTHROPIC_API_KEY to turn on the AI stylist
+```
+
+```bash
+node --env-file-if-exists=.env.local server.js
+```
+
+Open http://localhost:3000. Data is stored in `./.data`.
+
+To run the tests:
+
+```bash
+npm test
+```
+
+## Deploy to Vercel
+
+1. Import this repository in Vercel. No build settings are needed.
+2. Add a Postgres database: Storage → Create → Neon. This sets `DATABASE_URL`. Without it, data lives in memory and is lost.
+3. Add the environment variable `ANTHROPIC_API_KEY` to turn on the AI stylist.
+4. Redeploy.
+
+## Security notes
+
+- Passwords are hashed with scrypt. Session tokens are random and stored only as hashes.
+- Logins, sign-ups, uploads and AI calls are rate limited per account or IP address. The limits are kept in the database.
+- State-changing requests must carry an `x-forme` header, and cookies are `SameSite=Lax`.
+- A strict Content Security Policy is set, with no inline scripts.
+- Uploads are checked by their file signature (JPEG, PNG or WebP only).

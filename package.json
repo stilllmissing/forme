@@ -1,0 +1,21 @@
+{
+  "name": "forme",
+  "version": "1.0.0",
+  "description": "FORME: personal style, digitized. A digital wardrobe with an AI stylist.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@electric-sql/pglite": "^0.6.3",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  }
+}
