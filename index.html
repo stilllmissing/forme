@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FORME</title>
+<meta name="claude:search" content="FORME is a digital wardrobe and AI personal styling app with liquid-glass panels and smooth motion. Sign up for a personal profile, photograph clothes to catalog them with cutouts and tags, upload inspiration pictures to recreate them from your own closet, build outfits on a mix-and-match canvas or with the AI stylist, plan the week and log outfits of the day. A computerized closet, outfit planner or OOTD diary.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@1,800;1,900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F3F0EA,#0e0d0e);--ink:light-dark(#171717,#F7F5F0);--soft:light-dark(#57565a,#b9bbc1);
+--ox:#651F32;--acc:light-dark(#651F32,#DFE797);--cit:#DFE797;--silver:#B9BBC1;
+--btn:light-dark(#171717,#F7F5F0);--btnink:light-dark(#F7F5F0,#171717);
+--pane:light-dark(linear-gradient(145deg,rgba(255,255,255,.82),rgba(255,255,255,.5)),linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.035)));
+--pedge:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.13));
+--pshadow:light-dark(0 1px 0 rgba(255,255,255,.9) inset,0 1px 0 rgba(255,255,255,.12) inset);
+--drop:light-dark(0 12px 34px -12px rgba(70,20,35,.22),0 14px 36px -14px rgba(0,0,0,.7));
+--glass:light-dark(rgba(250,248,244,.58),rgba(22,21,22,.55));
+--tile:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.05));
+--line:light-dark(rgba(23,23,23,.1),rgba(255,255,255,.12));
+--field:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.06));
+--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.45,.5,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+/* ambient light behind the glass (static) */
+.bgfx{position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(60vmax 50vmax at 0% -5%,light-dark(rgba(101,31,50,.30),rgba(101,31,50,.55)),transparent 60%),
+ radial-gradient(55vmax 45vmax at 105% 18%,light-dark(rgba(223,231,151,.75),rgba(223,231,151,.16)),transparent 62%),
+ radial-gradient(50vmax 45vmax at 70% 105%,light-dark(rgba(185,187,193,.7),rgba(120,122,140,.25)),transparent 60%),
+ radial-gradient(40vmax 35vmax at 20% 80%,light-dark(rgba(214,160,176,.45),rgba(101,31,50,.25)),transparent 60%)}
+
+/* real glass: only on chrome that never animates */
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid var(--pedge);box-shadow:var(--pshadow),var(--drop)}
+/* glass panes: lit translucent layers, cheap to animate */
+.card,.canvas,.stat,.entry,.it,.ri,.wd,.day,.pk,.empty,.seg,.chip,.btn.s,.arr,.stars button,.fav,.lb,.sheet{background:var(--pane);border:1px solid var(--pedge);box-shadow:var(--pshadow),var(--drop)}
+
+.logo{display:block;height:46px;width:auto}
+:root[data-theme=dark] .logo{filter:invert(1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{filter:invert(1)}}
+header{position:sticky;top:10px;z-index:10;margin:10px max(3vw,12px) 0;border-radius:26px;padding:6px 10px 6px 16px}
+.hd{max-width:1180px;margin:auto;display:flex;align-items:center;gap:16px}
+nav{position:relative;display:flex;gap:2px;margin-left:auto;border-radius:999px;padding:4px}
+nav a{position:relative;z-index:1;color:var(--ink);text-decoration:none;font-weight:500;padding:9px 14px;border-radius:999px;min-height:44px;display:flex;align-items:center;gap:6px;transition:color .35s var(--ease)}
+nav a[aria-current]{color:var(--btnink)}
+nav svg{width:20px;height:20px}
+#ind{position:absolute;z-index:0;top:4px;left:0;height:calc(100% - 8px);border-radius:999px;background:var(--btn);box-shadow:0 6px 16px -6px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .55s var(--spring),width .55s var(--spring)}
+.me{margin-left:auto;display:none;color:var(--ink);text-decoration:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--pedge);padding:0;overflow:hidden;background:var(--tile)}
+.me img,.av img{width:100%;height:100%;object-fit:cover}
+@media(max-width:760px){
+ .me{display:block}
+ header.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:light-dark(rgba(250,248,244,.9),rgba(24,22,24,.9))}
+ nav{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));margin:0;justify-content:space-around;padding:6px;z-index:12;border-radius:30px}
+ nav a{flex-direction:column;gap:2px;font-size:12px;padding:6px 2px;border-radius:22px;flex:1;min-width:0}
+ #ind{top:6px;height:calc(100% - 12px);border-radius:22px}
+ main{padding-bottom:120px!important}
+ .logo{height:38px}
+}
+main{max-width:1180px;margin:auto;padding:24px max(4vw,16px) 60px}
+section[hidden]{display:none}
+h2{font:italic 900 clamp(34px,6.4vw,52px)/1.02 Archivo,"Arial Black",sans-serif;margin:0 0 6px;letter-spacing:-.8px}
+h3{font:italic 800 22px/1.1 Archivo,"Arial Black",sans-serif;margin:0 0 6px}
+.lbl{font-weight:700;font-size:14px;color:var(--acc);margin:0 0 6px}
+.sub{color:var(--soft);margin:0 0 18px;max-width:62ch}
+.btn{position:relative;border:1px solid transparent;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:700;background:transparent;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;transition:transform .25s var(--spring),box-shadow .25s,background .25s}
+.btn:active{transform:scale(.95)}
+.btn.p{background:var(--btn);color:var(--btnink);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 20px -10px rgba(0,0,0,.6)}
+.btn.c{background:linear-gradient(180deg,#eaf0b4,#d6df82);color:#171717;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 8px 20px -10px rgba(120,130,20,.6)}
+.btn.o{background:linear-gradient(180deg,#7d2a41,#56192a);color:#F7F5F0;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 20px -10px rgba(101,31,50,.8)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+@media(hover:hover){.btn:not(:disabled):hover{transform:translateY(-1px)}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{justify-content:space-between}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:6px}
+.chips.w{flex-wrap:wrap;overflow:visible}
+.chip{flex:none;border-radius:999px;padding:7px 14px;min-height:40px;font-weight:500;transition:transform .25s var(--spring),background .25s,color .25s}
+.chip:active{transform:scale(.94)}
+.chip[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:transparent}
+input[type=text],input[type=search],input[type=number],input[type=date],select,textarea{font-size:16px;border:1px solid var(--line);background:var(--field);border-radius:14px;padding:10px 12px;min-height:44px;width:100%;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px light-dark(rgba(101,31,50,.14),rgba(223,231,151,.18))}
+textarea{min-height:84px;resize:vertical}
+label{font-weight:500;font-size:14px;display:block;margin:12px 0 4px}
+.card{border-radius:26px;padding:20px}
+.note{font-size:13px;color:var(--soft)}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.g3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.art{display:grid;place-items:center;border-radius:16px;overflow:hidden;background:var(--tile);box-shadow:inset 0 1px 0 var(--pedge)}
+.art img{width:100%;height:100%;object-fit:contain}
+.art svg{width:84%;height:84%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.12))}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.strip .art{width:76px;height:76px;flex:none}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .8s linear infinite;vertical-align:-3px}
+@keyframes r{to{transform:rotate(1turn)}}
+.empty{text-align:center;padding:34px 18px;border-radius:26px}
+
+/* Today */
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:stretch}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.dark{color:#F7F5F0;border-radius:30px;padding:24px;position:relative;overflow:hidden;background:radial-gradient(120% 90% at 100% 0%,rgba(223,231,151,.22),transparent 50%),linear-gradient(150deg,#7a2840 0%,#4a1424 45%,#171717 100%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 24px 50px -20px rgba(101,31,50,.7)}
+.dark::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,rgba(255,255,255,.16),transparent 35%);pointer-events:none}
+.dark>*{position:relative;z-index:1}
+.dark .note{color:#d9d4d0}
+.dark input{background:rgba(0,0,0,.28);border-color:rgba(255,255,255,.22);color:#F7F5F0}
+.dark input::placeholder{color:#c9c2c2}
+.dark .btn.p{background:#F7F5F0;color:#171717}
+.dark .btn{color:#F7F5F0;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.08)}
+.dark .btn.p{border-color:transparent}
+.dark .art{background:rgba(255,255,255,.1)}
+.star{position:absolute;right:20px;top:16px;width:46px;color:var(--cit);animation:tw 3.6s ease-in-out infinite}
+@keyframes tw{50%{opacity:.55;transform:scale(.82) rotate(12deg)}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{border-radius:22px;padding:14px}
+.stat b{display:block;font:italic 900 36px/1 Archivo,"Arial Black",sans-serif}
+.stat span{font-size:13px;color:var(--soft)}
+.redis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:560px){.redis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ri{border-radius:22px;padding:8px;text-align:left;display:flex;flex-direction:column;gap:4px;transition:transform .3s var(--spring)}
+.ri:active,.it:active{transform:scale(.97)}
+.ri .art{aspect-ratio:1}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wd{border-radius:18px;padding:8px 2px;text-align:center;min-height:92px;font-size:13px}
+.wd b{display:block;font-size:15px}
+.wd .art{width:40px;height:40px;margin:6px auto 0}
+.wd.t{outline:2px solid var(--acc);outline-offset:-2px}
+.band{margin-top:34px}
+
+/* Closet */
+.tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px}
+@media(max-width:760px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tools select{min-height:40px;padding:6px 10px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.it{position:relative;border-radius:22px;padding:8px;transition:transform .3s var(--spring)}
+.it .open{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:4px;width:100%}
+.it .open:focus-visible{outline:3px solid var(--acc);border-radius:14px}
+.it .art{aspect-ratio:1;width:100%}
+.it b{font-size:15px;line-height:1.2;margin-top:4px}
+.it small{color:var(--soft);font-size:13px}
+.fav{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;transition:transform .35s var(--spring)}
+.fav:active{transform:scale(.8)}
+.fav svg{width:20px}
+.fav[aria-pressed=true] svg{fill:var(--acc);stroke:var(--acc);animation:pop .45s var(--spring)}
+@keyframes pop{0%{transform:scale(.5)}100%{transform:scale(1)}}
+.badge{position:absolute;top:14px;left:14px;font-size:12px;font-weight:700;background:var(--cit);color:#171717;border-radius:999px;padding:2px 9px}
+.badge.x{background:var(--ox);color:#F7F5F0}
+
+/* Atelier */
+.seg{position:relative;display:inline-flex;border-radius:999px;padding:4px;margin-bottom:18px}
+.seg button{position:relative;z-index:1;border:0;background:none;border-radius:999px;padding:8px 18px;min-height:40px;font-weight:700;transition:color .35s var(--ease)}
+.seg button[aria-pressed=true]{color:var(--btnink)}
+.seg i{position:absolute;z-index:0;top:4px;left:0;height:calc(100% - 8px);border-radius:999px;background:var(--btn);transition:transform .5s var(--spring),width .5s var(--spring)}
+.atl{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.atl{grid-template-columns:minmax(0,1fr)}}
+.canvas{border-radius:30px;padding:14px;position:relative}
+.canvas .hdr{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 8px;gap:8px}
+.slot{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;padding:6px 0}
+.slot+.slot{border-top:1px solid var(--line)}
+.arr{width:44px;height:44px;border-radius:50%;font-size:22px;line-height:1;transition:transform .25s var(--spring)}
+.arr:active{transform:scale(.85)}
+.arr:disabled{opacity:.3}
+.piece{display:flex;align-items:center;gap:14px;justify-content:center;min-height:92px}
+.piece .art{width:92px;height:92px;flex:none}
+.piece.sl{animation:sl .45s var(--spring)}.piece.sr{animation:sr .45s var(--spring)}
+@keyframes sl{from{opacity:0;transform:translateX(-34px) scale(.94)}}
+@keyframes sr{from{opacity:0;transform:translateX(34px) scale(.94)}}
+.piece small{display:block;color:var(--soft);font-size:13px}
+.piece b{display:block;line-height:1.2}
+.lock{border:0;background:none;font-size:13px;font-weight:700;color:var(--soft);padding:6px 0;min-height:32px;display:inline-flex;gap:4px;align-items:center}
+.lock svg{width:14px}
+.lock[aria-pressed=true]{color:var(--acc)}
+.none{color:var(--soft);font-style:italic;min-height:52px}
+.why{margin-top:4px;border-radius:20px;padding:14px 16px;background:var(--pane);border:1px solid var(--pedge);border-left:4px solid var(--acc)}
+.why.lim{border-left-color:var(--silver)}
+.looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.insp{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;align-items:start}
+@media(max-width:860px){.insp{grid-template-columns:minmax(0,1fr)}}
+.drop{display:grid;place-items:center;text-align:center;aspect-ratio:4/5;border-radius:28px;border:2px dashed light-dark(rgba(101,31,50,.35),rgba(223,231,151,.35));background:var(--pane);overflow:hidden;cursor:pointer;padding:20px;transition:transform .3s var(--spring),border-color .2s}
+.drop.over{transform:scale(1.02);border-color:var(--acc)}
+.drop img{width:100%;height:100%;object-fit:cover;border-radius:20px}
+.map{display:grid;gap:8px;margin:12px 0}
+.mp{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
+.mp .art{width:64px;height:64px}
+.miss{display:flex;gap:6px;flex-wrap:wrap}
+.miss span{font-size:13px;border-radius:999px;padding:4px 10px;border:1px dashed var(--soft);color:var(--soft)}
+.ib{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ib button{all:unset;cursor:pointer;border-radius:22px;overflow:hidden;aspect-ratio:4/5;position:relative;background:var(--tile);box-shadow:var(--drop);transition:transform .3s var(--spring)}
+.ib button:active{transform:scale(.96)}
+.ib img{width:100%;height:100%;object-fit:cover}
+.ib span{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(23,23,23,.62);color:#F7F5F0;border-radius:12px;padding:6px 10px;font-size:13px;font-weight:700}
+.ib button:focus-visible{outline:3px solid var(--acc)}
+
+/* Diary */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .h{text-align:center;font-size:12px;color:var(--soft);font-weight:700;padding:4px 0}
+.day{border-radius:14px;min-height:64px;padding:5px;text-align:left;display:flex;flex-direction:column;gap:2px;font-size:13px;box-shadow:var(--pshadow);transition:transform .25s var(--spring),background .25s}
+.day:active{transform:scale(.92)}
+.day.o{opacity:.35}
+.day.t{outline:2px solid var(--acc);outline-offset:-2px}
+.day[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+.dots{display:flex;gap:2px;flex-wrap:wrap}
+.dots i{width:9px;height:9px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+.dots em{font-style:normal;font-size:11px;font-weight:700}
+.dl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.dl{grid-template-columns:minmax(0,1fr)}}
+.entry{border-radius:22px;padding:14px;margin-bottom:10px}
+.entry img.ph{width:100%;max-height:260px;object-fit:cover;border-radius:16px;margin-top:6px}
+.rate{color:var(--acc);letter-spacing:2px}
+.stars{display:flex;gap:6px}
+.stars button{width:44px;height:44px;border-radius:50%;font-size:20px;transition:transform .3s var(--spring)}
+.stars button[aria-pressed=true]{background:var(--btn);color:var(--btnink);transform:scale(1.06)}
+.pickg{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;max-height:300px;overflow:auto;padding:4px}
+.pk{border-radius:16px;padding:4px;font-size:12px;text-align:center;transition:transform .25s var(--spring)}
+.pk .art{aspect-ratio:1}
+.pk[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:-3px;transform:scale(.96)}
+
+/* Profile */
+.pcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-bottom:18px}
+.av{width:96px;height:96px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font:italic 900 38px/1 Archivo,"Arial Black",sans-serif;color:#F7F5F0;background:linear-gradient(150deg,#7a2840,#171717);border:3px solid var(--pedge);box-shadow:var(--drop);flex:none}
+.av.s{width:72px;height:72px;font-size:28px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:14px}
+.bar div{height:12px;border-radius:6px;background:var(--tile);overflow:hidden}
+.bar div i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#7a2840,#651F32);transform-origin:left;animation:grow .9s var(--ease) both}
+:root[data-theme=dark] .bar div i{background:linear-gradient(90deg,#eef4b9,#DFE797)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bar div i{background:linear-gradient(90deg,#eef4b9,#DFE797)}}
+@keyframes grow{from{transform:scaleX(0)}}
+.pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.pg{grid-template-columns:minmax(0,1fr)}}
+.big{font:italic 900 40px/1 Archivo,"Arial Black",sans-serif}
+
+/* Sheet */
+.ov{position:fixed;inset:0;display:grid;place-items:end center;z-index:30;background:light-dark(rgba(243,240,234,.35),rgba(0,0,0,.45));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ov[hidden]{display:none}
+.sheet{width:min(620px,100%);max-height:94%;overflow:auto;border-radius:30px 30px 0 0;padding:22px 18px max(24px,env(safe-area-inset-bottom));background:light-dark(linear-gradient(160deg,rgba(255,255,255,.97),rgba(248,245,240,.94)),linear-gradient(160deg,rgba(40,38,40,.97),rgba(22,21,22,.96)));animation:sheet .5s var(--spring)}
+.sheet.out{animation:sheetout .22s var(--ease) forwards}
+@keyframes sheet{from{transform:translateY(60px) scale(.98);opacity:0}}
+@keyframes sheetout{to{transform:translateY(40px);opacity:0}}
+.sheet::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:-10px auto 12px}
+@media(min-width:700px){.ov{place-items:center}.sheet{border-radius:30px}.sheet::before{display:none}}
+.ph2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ph2 .art{aspect-ratio:1}
+.ph2 figure{margin:0}
+.ph2 figcaption{font-size:13px;color:var(--soft);margin-top:4px}
+.chk input,.chk select{border-color:var(--acc);border-style:dashed}
+.chk label::after{content:" · check this";color:var(--acc);font-weight:700}
+.combo{position:relative}
+.lb{position:absolute;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;border-radius:16px;z-index:5;max-height:260px;overflow:auto;background:light-dark(#fff,#262426)}
+.lb li{padding:10px 12px;border-radius:10px;cursor:pointer;min-height:44px;display:flex;justify-content:space-between;gap:8px}
+.lb li[aria-selected=true]{background:var(--tile)}
+.lb li small{color:var(--soft)}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(23,23,23,.88);color:#F7F5F0;border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 16px 36px -12px rgba(0,0,0,.6);border-radius:999px;padding:8px 8px 8px 18px;display:flex;gap:10px;align-items:center;z-index:40;max-width:calc(100% - 32px);animation:toast .5s var(--spring)}
+@keyframes toast{from{opacity:0;transform:translate(-50%,24px) scale(.9)}}
+.toast[hidden]{display:none}
+.toast button{background:var(--cit);color:#171717;border:0;border-radius:999px;padding:8px 14px;font-weight:700;min-height:36px}
+
+/* Welcome / sign up */
+.wel{position:fixed;inset:0;z-index:50;overflow:auto;display:grid;place-items:center;padding:24px 16px;background:var(--bg)}
+.wel[hidden]{display:none}
+.wel .bgfx{position:absolute}
+.wbox{width:min(480px,100%);border-radius:34px;padding:28px 22px;animation:up .7s var(--spring) both}
+.wbox .logo{height:auto;width:min(300px,80%);margin:0 auto 6px}
+.steps{display:flex;gap:6px;justify-content:center;margin:6px 0 14px}
+.steps i{width:28px;height:6px;border-radius:3px;background:var(--line);transition:background .4s,width .4s var(--spring)}
+.steps i.on{background:var(--acc);width:44px}
+.avpick{display:flex;gap:16px;align-items:center;margin:8px 0}
+
+/* entrance choreography (transform/opacity only) */
+@keyframes up{from{opacity:0;transform:translateY(16px) scale(.985)}}
+section.in>*{animation:up .6s var(--ease) both}
+section.in>*:nth-child(2){animation-delay:.05s}section.in>*:nth-child(3){animation-delay:.1s}section.in>*:nth-child(4){animation-delay:.15s}section.in>*:nth-child(5){animation-delay:.2s}section.in>*:nth-child(6){animation-delay:.25s}
+section.in :is(.grid,.redis,.looks,.week,.ib,.stats,.pg)>*{animation:up .55s var(--ease) both;animation-delay:calc(.12s + var(--i,0) * 40ms)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ===== liquid glass v2 ===== */
+:root{
+--f1:light-dark(rgba(255,255,255,.34),rgba(255,255,255,.11));--f2:light-dark(rgba(255,255,255,.08),rgba(255,255,255,.02));
+--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.42));--hi2:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.12));
+--glow:light-dark(rgba(255,255,255,.4),rgba(255,255,255,.05));--shade:light-dark(rgba(80,25,40,.22),rgba(0,0,0,.65));
+--rim1:light-dark(rgba(255,255,255,1),rgba(255,255,255,.7));--rim2:light-dark(rgba(255,255,255,.12),rgba(255,255,255,.04));
+--pane:linear-gradient(180deg,var(--f1),var(--f2));--tile:light-dark(rgba(255,255,255,.28),rgba(255,255,255,.05));
+--field:light-dark(rgba(255,255,255,.38),rgba(0,0,0,.22));--soft:light-dark(#403e44,#c9cbd1);--bg:light-dark(#efe9e1,#0b0a0b)}
+/* richer light field behind the glass */
+.bgfx{background:
+ radial-gradient(30vmax 30vmax at -4% -6%,light-dark(rgba(122,40,64,.6),rgba(122,40,64,.75)) 0 34%,transparent 72%),
+ radial-gradient(30vmax 30vmax at 96% 22%,light-dark(rgba(223,231,151,1),rgba(200,210,110,.42)) 0 40%,transparent 72%),
+ radial-gradient(26vmax 26vmax at 58% 62%,light-dark(rgba(230,150,175,.6),rgba(160,60,95,.38)) 0 30%,transparent 70%),
+ radial-gradient(34vmax 30vmax at 82% 104%,light-dark(rgba(160,166,190,.85),rgba(90,96,130,.5)) 0 38%,transparent 72%),
+ radial-gradient(28vmax 28vmax at 6% 92%,light-dark(rgba(101,31,50,.55),rgba(101,31,50,.6)) 0 30%,transparent 70%),
+ var(--bg)}
+.bgfx svg{position:absolute;color:light-dark(rgba(101,31,50,.5),rgba(223,231,151,.35))}
+.bgfx .s1{width:34vmin;left:62%;top:8%}.bgfx .s2{width:18vmin;left:12%;top:46%;color:light-dark(rgba(23,23,23,.35),rgba(247,245,240,.25))}.bgfx .s3{width:24vmin;left:74%;top:70%}
+/* real glass on the big surfaces */
+header.glass,nav.glass,.card,.canvas,.stat,.entry,.seg,.why,.empty,.wbox,.drop,.dark{
+ background:var(--pane);-webkit-backdrop-filter:blur(18px) saturate(200%) brightness(1.04);backdrop-filter:blur(18px) saturate(200%) brightness(1.04);border:0;
+ box-shadow:inset 0 1px 1px var(--hi),inset 0 -1px 1px var(--hi2),inset 0 0 28px var(--glow),0 24px 48px -22px var(--shade),0 3px 8px -3px var(--shade)}
+.card,.canvas,.stat,.entry,.seg,.why,.empty,.wbox,.drop{position:relative}
+/* liquid lens: edge refraction where the browser supports it */
+header.glass,nav.glass,.seg{backdrop-filter:url(#lq) blur(10px) saturate(210%) brightness(1.05)}
+/* specular rim: bright where light hits, fading round the edge */
+:is(header.glass,nav.glass,.card,.canvas,.stat,.entry,.seg,.why,.empty,.wbox,.drop,.dark,.it,.ri,.wd,.day,.pk,.chip,.btn.s,.arr,.stars button,.fav,.sheet)::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.4px;pointer-events:none;
+ background:linear-gradient(140deg,var(--rim1),var(--rim2) 32%,transparent 50%,var(--rim2) 68%,var(--rim1));
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+/* light, cheap glass on the many small things */
+.it,.ri,.wd,.day,.pk,.chip,.btn.s,.arr,.stars button,.fav{position:relative;background:var(--pane);border:0;box-shadow:inset 0 1px 1px var(--hi),inset 0 0 18px var(--glow),0 14px 30px -18px var(--shade)}
+.chip,.btn.s,.arr{-webkit-backdrop-filter:blur(12px) saturate(180%);backdrop-filter:blur(12px) saturate(180%)}
+.chip[aria-pressed=true]{background:var(--btn)}
+.fav{position:absolute}
+.art{background:var(--tile);box-shadow:inset 0 1px 1px var(--hi2)}
+/* tinted glass hero */
+.dark{background:radial-gradient(120% 80% at 100% 0%,rgba(223,231,151,.28),transparent 55%),linear-gradient(155deg,rgba(130,45,70,.78),rgba(70,18,36,.82) 55%,rgba(23,23,23,.86));-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);--rim1:rgba(255,255,255,.75);--rim2:rgba(255,255,255,.08);--hi:rgba(255,255,255,.5);--glow:rgba(255,255,255,.08)}
+.dark>*{position:relative;z-index:1}
+.dark>.star{position:absolute}
+/* glossy solid buttons */
+.btn.p,.btn.c,.btn.o{overflow:hidden}
+.btn.p::before,.btn.c::before,.btn.o::before{content:"";position:absolute;left:8%;right:8%;top:2px;height:45%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0));pointer-events:none}
+#ind,.seg i{background:light-dark(rgba(23,23,23,.88),rgba(247,245,240,.92));box-shadow:inset 0 1px 1px rgba(255,255,255,.35),inset 0 -1px 1px rgba(255,255,255,.12),0 8px 18px -8px rgba(0,0,0,.6)}
+/* sheet: clear glass over a blurred page */
+.ov{background:light-dark(rgba(240,234,226,.2),rgba(0,0,0,.35));-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
+.sheet{position:relative;background:linear-gradient(180deg,light-dark(rgba(255,255,255,.62),rgba(40,38,42,.62)),light-dark(rgba(255,255,255,.4),rgba(20,19,21,.55)));box-shadow:inset 0 1px 1px var(--hi),inset 0 0 30px var(--glow),0 -10px 40px -10px var(--shade)}
+.lb{background:light-dark(rgba(255,255,255,.92),rgba(34,32,35,.95))}
+input[type=text],input[type=search],input[type=number],input[type=date],select,textarea{border-color:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.12));box-shadow:inset 0 1px 3px var(--shade)}
+@media(max-width:760px){header.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:light-dark(rgba(248,244,239,.82),rgba(24,22,24,.82))}}
+/* entrances: move only text and small cards, never the blurred panes */
+section.in>*{animation:none}
+section.in :is(h2,.lbl,.sub,h3){animation:up .6s var(--ease) both}
+section.in :is(.grid,.redis,.week,.ib)>*{animation:up .55s var(--ease) both;animation-delay:calc(.1s + var(--i,0) * 40ms)}
+section.in :is(.looks,.stats,.pg)>*{animation:none}
+.wbox{animation:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== preloader ===== */
+#pre{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:var(--bg);transition:transform .8s cubic-bezier(.7,0,.2,1),opacity .8s ease;will-change:transform}
+#pre.bye{transform:translateY(-100%);opacity:.6}
+#pre .bgfx{position:absolute}
+.pcore{position:relative;width:min(340px,82vw);padding:34px 26px 26px;border-radius:36px;text-align:center;background:linear-gradient(180deg,var(--f1),var(--f2));box-shadow:inset 0 1px 1px var(--hi),inset 0 -1px 1px var(--hi2),inset 0 0 30px var(--glow),0 30px 60px -26px var(--shade)}
+.pcore::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.4px;pointer-events:none;background:linear-gradient(140deg,var(--rim1),var(--rim2) 32%,transparent 50%,var(--rim2) 68%,var(--rim1));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+#pre.bye .pcore{transform:scale(.94);opacity:0;transition:transform .5s ease,opacity .4s ease}
+.plogo{display:block;width:100%;height:auto;clip-path:inset(0 100% 0 0);animation:wipe 1s cubic-bezier(.65,0,.25,1) .15s forwards}
+:root[data-theme=dark] .plogo{filter:invert(1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .plogo{filter:invert(1)}}
+@keyframes wipe{to{clip-path:inset(0 0 0 0)}}
+.porb{position:absolute;inset:0;pointer-events:none}
+.porb svg{position:absolute;color:var(--acc);animation:tw2 1.8s ease-in-out infinite}
+.porb .a{width:26px;left:14px;top:14px}.porb .b{width:16px;right:22px;top:30px;animation-delay:.5s;color:light-dark(#171717,#F7F5F0)}.porb .c{width:20px;right:30px;bottom:72px;animation-delay:1s}
+@keyframes tw2{0%,100%{transform:scale(.6) rotate(0);opacity:.4}50%{transform:scale(1.1) rotate(45deg);opacity:1}}
+.ptag{margin:14px 0 18px;font-weight:700;opacity:0;animation:fadeup .6s ease .9s forwards}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pbar{height:6px;border-radius:3px;background:var(--tile);overflow:hidden;box-shadow:inset 0 1px 2px var(--shade)}
+.pbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#651F32,#b04a68,#DFE797);transform:scaleX(.08);transform-origin:left;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+#pmsg{margin:10px 0 0;font-size:13px;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){.plogo{clip-path:none}.ptag{opacity:1}#pre{transition:opacity .3s}#pre.bye{transform:none;opacity:0}}
+
+/* ===== tab transitions (View Transitions: animates snapshots, so glass stays smooth) ===== */
+:root.vt header{view-transition-name:hdr}:root.vt nav{view-transition-name:nav}:root.vt #ind{view-transition-name:ind}:root.vt main{view-transition-name:page}:root.vt body>.bgfx{view-transition-name:bg}:root.vt .seg i{view-transition-name:seg}
+::view-transition-old(root),::view-transition-new(root),::view-transition-old(bg),::view-transition-new(bg){animation:none}
+::view-transition-group(page){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(page){animation:.26s cubic-bezier(.4,0,1,1) both vto-l}
+::view-transition-new(page){animation:.52s cubic-bezier(.2,.85,.25,1) .04s both vti-r}
+:root[data-dir=back]::view-transition-old(page){animation-name:vto-r}
+:root[data-dir=back]::view-transition-new(page){animation-name:vti-l}
+::view-transition-group(ind){animation-duration:.55s;animation-timing-function:cubic-bezier(.34,1.45,.5,1)}
+::view-transition-group(seg){animation-duration:.5s;animation-timing-function:cubic-bezier(.34,1.45,.5,1)}
+@keyframes vto-l{to{opacity:0;transform:translateX(-5%) scale(.97)}}
+@keyframes vto-r{to{opacity:0;transform:translateX(5%) scale(.97)}}
+@keyframes vti-r{from{opacity:0;transform:translateX(7%) scale(.98)}}
+@keyframes vti-l{from{opacity:0;transform:translateX(-7%) scale(.98)}}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+</style>
+</head>
+<body>
+<div id="pre" role="status" aria-label="Loading FORME"><div class="bgfx" aria-hidden="true"></div><div class="pcore"><div class="porb"><svg viewBox="0 0 24 24" class="a" aria-hidden="true"><path d="M12 2c.6 5.2 2.8 7.4 8 8-5.2.6-7.4 2.8-8 8-.6-5.2-2.8-7.4-8-8 5.2-.6 7.4-2.8 8-8z" fill="currentColor"/></svg><svg viewBox="0 0 24 24" class="b" aria-hidden="true"><path d="M12 2c.6 5.2 2.8 7.4 8 8-5.2.6-7.4 2.8-8 8-.6-5.2-2.8-7.4-8-8 5.2-.6 7.4-2.8 8-8z" fill="currentColor"/></svg><svg viewBox="0 0 24 24" class="c" aria-hidden="true"><path d="M12 2c.6 5.2 2.8 7.4 8 8-5.2.6-7.4 2.8-8 8-.6-5.2-2.8-7.4-8-8 5.2-.6 7.4-2.8 8-8z" fill="currentColor"/></svg></div><img class="plogo" id="plogo" src="logo.png" alt="FORME"><p class="ptag">Personal style, digitized.</p><div class="pbar"><i id="pbar"></i></div><p id="pmsg">Loading your style</p></div></div>
+<div class="bgfx" aria-hidden="true"><svg class="s1" viewBox="0 0 24 24"><path d="M12 2c.6 5.2 2.8 7.4 8 8-5.2.6-7.4 2.8-8 8-.6-5.2-2.8-7.4-8-8 5.2-.6 7.4-2.8 8-8z" fill="currentColor"/></svg><svg class="s2" viewBox="0 0 24 24"><path d="M12 2c.6 5.2 2.8 7.4 8 8-5.2.6-7.4 2.8-8 8-.6-5.2-2.8-7.4-8-8 5.2-.6 7.4-2.8 8-8z" fill="currentColor"/></svg><svg class="s3" viewBox="0 0 24 24"><path d="M12 2c.6 5.2 2.8 7.4 8 8-5.2.6-7.4 2.8-8 8-.6-5.2-2.8-7.4-8-8 5.2-.6 7.4-2.8 8-8z" fill="currentColor"/></svg></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="lq" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><defs><linearGradient id='r' x1='0' x2='1'><stop offset='0' stop-color='%23000'/><stop offset='1' stop-color='%23f00'/></linearGradient><linearGradient id='g' y1='0' y2='1' x1='0' x2='0'><stop offset='0' stop-color='%23000'/><stop offset='1' stop-color='%230f0'/></linearGradient><filter id='b'><feGaussianBlur stdDeviation='4'/></filter></defs><rect width='100' height='100' fill='url(%23r)'/><rect width='100' height='100' fill='url(%23g)' style='mix-blend-mode:screen'/><rect x='10' y='14' width='80' height='72' rx='14' fill='rgb(128,128,0)' filter='url(%23b)'/></svg>" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="36" xChannelSelector="R" yChannelSelector="G"/></filter>
+<linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
+<symbol id="i-today" viewBox="0 0 24 24"><path d="M12 2c.6 5.2 2.8 7.4 8 8-5.2.6-7.4 2.8-8 8-.6-5.2-2.8-7.4-8-8 5.2-.6 7.4-2.8 8-8z" fill="currentColor"/></symbol>
+<symbol id="i-closet" viewBox="0 0 24 24"><path d="M8 3l4 3 4-3 5 4-3 4-2-1v11H8V10l-2 1-3-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="i-atelier" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.8"/></symbol>
+<symbol id="i-diary" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8"/></symbol>
+<symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9-9c-1.3-3 .7-6.5 4-6.5 2 0 3.3 1 5 3 1.7-2 3-3 5-3 3.3 0 5.3 3.5 4 6.5-2 4.6-9 9-9 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+</defs></svg>
+<header class="glass">
+ <div class="hd">
+  <a href="#today" aria-label="FORME home"><img class="logo" src="logo.png" alt="FORME"></a>
+  <nav class="glass" id="nav"><span id="ind"></span>
+   <a href="#today" id="t-today"><svg><use href="#i-today"/></svg>Today</a>
+   <a href="#closet" id="t-closet"><svg><use href="#i-closet"/></svg>Closet</a>
+   <a href="#atelier" id="t-atelier"><svg><use href="#i-atelier"/></svg>Atelier</a>
+   <a href="#diary" id="t-diary"><svg><use href="#i-diary"/></svg>Diary</a>
+   <a href="#profile" id="t-profile"><svg><use href="#i-profile"/></svg>Profile</a>
+  </nav>
+  <a href="#profile" class="me" id="mebtn" aria-label="Your profile"></a>
+ </div>
+</header>
+<main>
+<!-- TODAY -->
+<section id="v-today">
+ <p class="lbl" id="tdate"></p>
+ <h2>Build a look.</h2>
+ <p class="sub">Personal style, digitized. Here's your day at a glance.</p>
+ <div class="hero">
+  <div class="dark">
+   <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-today"/></svg>
+   <div id="tstate"></div>
+  </div>
+  <div class="stats" id="tstats" style="align-content:start"></div>
+ </div>
+ <div class="band">
+  <div class="row sp"><h3>Rediscover your wardrobe</h3><a class="btn s" href="#closet">Open closet</a></div>
+  <p class="sub" style="margin-bottom:12px">Pieces you haven't worn lately. Tap one to style it.</p>
+  <div id="tredis"></div>
+ </div>
+ <div class="band">
+  <h3>The week ahead</h3>
+  <p class="sub" style="margin-bottom:12px">Planned looks. Tap a day to see it in the diary.</p>
+  <div class="week" id="tweek"></div>
+ </div>
+</section>
+
+<!-- CLOSET -->
+<section id="v-closet" hidden>
+ <div class="row sp" style="align-items:flex-end;margin-bottom:12px">
+  <div><h2>Closet</h2><p class="sub" id="ccount" style="margin:0"></p></div>
+  <button class="btn p" id="add">Scan a piece</button>
+ </div>
+ <input type="search" id="q" placeholder="Search name, brand, color, style" aria-label="Search closet" style="margin-bottom:10px">
+ <div class="chips" id="cats"></div>
+ <div class="tools">
+  <select id="fbrand" aria-label="Brand"></select>
+  <select id="fcolor" aria-label="Color"></select>
+  <select id="fseason" aria-label="Season"><option value="">Any season</option><option value="warm">Warm</option><option value="cold">Cold</option><option value="any">All-season</option></select>
+  <select id="fstatus" aria-label="Availability"><option value="">All statuses</option><option value="available">Available</option><option value="dirty">In laundry</option><option value="unavailable">Unavailable</option><option value="repair">Under repair</option><option value="fav">Favorites</option><option value="archived">Archived</option></select>
+  <select id="fsort" aria-label="Sort"><option value="new">Newest first</option><option value="name">Name A–Z</option><option value="most">Most worn</option><option value="least">Least worn</option><option value="last">Recently worn</option></select>
+ </div>
+ <div id="closet"></div>
+</section>
+
+<!-- ATELIER -->
+<section id="v-atelier" hidden>
+ <h2>Atelier</h2>
+ <p class="sub">Build a look by hand, or let the stylist pull one from your closet.</p>
+ <div class="seg" id="seg" role="group" aria-label="Atelier view"><i></i><button id="sg-canvas" aria-pressed="true">Canvas</button><button id="sg-inspo" aria-pressed="false">Inspo</button><button id="sg-book" aria-pressed="false">Lookbook</button></div>
+ <div id="a-canvas">
+  <div class="atl">
+   <div class="canvas">
+    <div class="hdr"><b id="cvname">Untitled look</b><span class="note" id="cvsrc">Manual</span></div>
+    <div id="screen"></div>
+   </div>
+   <div style="display:grid;gap:14px">
+    <div class="card">
+     <p class="lbl">Stylist</p>
+     <label for="prompt" style="margin-top:0">What are you dressing for?</label>
+     <textarea id="prompt" placeholder="Gallery opening Friday night, smart but not stiff. Use my camel blazer."></textarea>
+     <div class="chips w" id="quick" style="margin-top:8px"></div>
+     <div class="row"><button class="btn p" id="gen">Style me</button><span class="note" id="genstat"></span></div>
+     <p class="note" style="margin:8px 0 0">Locked pieces stay when you style again. Only available pieces are used.</p>
+    </div>
+    <div class="row"><button class="btn s" id="shuffle">Shuffle</button><button class="btn s" id="clear">Clear</button></div>
+    <div class="card">
+     <label for="lookname" style="margin-top:0">Name this look</label>
+     <input type="text" id="lookname" placeholder="Friday gallery">
+     <div class="row" style="margin-top:10px"><button class="btn p" id="savelook">Save to lookbook</button><button class="btn c" id="weartoday">Wear today</button><button class="btn s" id="planbtn">Plan a date</button></div>
+    </div>
+    <div id="why"></div>
+   </div>
+  </div>
+ </div>
+ <div id="a-book" hidden><div id="book"></div></div>
+ <div id="a-inspo" hidden>
+  <div class="insp">
+   <div>
+    <div class="drop" id="idrop" role="button" tabindex="0" aria-label="Upload an inspiration photo"><div><svg viewBox="0 0 24 24" width="44" style="color:var(--acc)" aria-hidden="true"><use href="#i-today"/></svg><h3 style="margin-top:8px">Drop your inspo</h3><p class="note" style="max-width:30ch;margin:0 auto 14px">A street-style shot, a runway look, a screenshot. FORME rebuilds it from your closet.</p><span class="btn p">Upload a picture</span></div></div>
+    <input type="file" id="ifile" accept="image/*" hidden>
+   </div>
+   <div class="card" id="ires"><p class="lbl">How it works</p><h3>Your closet, their look.</h3><p style="margin:0">Upload a look you love. The stylist reads its shapes, colors and mood, rebuilds it with pieces you own, and names anything you're missing.</p></div>
+  </div>
+  <div class="band"><h3>Inspo board</h3><p class="sub" style="margin-bottom:12px">Saved inspiration and how you recreated it.</p><div id="iboard"></div></div>
+ </div>
+</section>
+
+<!-- DIARY -->
+<section id="v-diary" hidden>
+ <div class="row sp" style="align-items:flex-end;margin-bottom:14px">
+  <div><h2>Diary</h2><p class="sub" style="margin:0">Your outfits of the day, logged and planned.</p></div>
+  <button class="btn p" id="logbtn">Log an outfit</button>
+ </div>
+ <div class="dl">
+  <div class="card">
+   <div class="row sp" style="margin-bottom:10px"><button class="arr" id="mprev" aria-label="Previous month">‹</button><h3 id="mtitle" style="margin:0"></h3><button class="arr" id="mnext" aria-label="Next month">›</button></div>
+   <div class="cal" id="cal"></div>
+  </div>
+  <div><div id="dayp"></div></div>
+ </div>
+ <div class="band"><h3>History</h3><div id="hist"></div></div>
+</section>
+
+<!-- PROFILE -->
+<section id="v-profile" hidden>
+ <h2>Profile</h2>
+ <p class="sub">Your account, style preferences, wardrobe insights and data.</p>
+ <div class="card pcard" id="pcard"></div>
+ <div class="pg">
+  <div class="card">
+   <p class="lbl">Style profile</p>
+   <p class="note" style="margin:0">The stylist follows these every time. Your feedback never overrides them.</p>
+   <label>Aesthetics you love</label><div class="chips w" id="paes"></div>
+   <label>Fit</label><div class="chips w" id="pfit"></div>
+   <label>Usual formality</label><div class="chips w" id="pform"></div>
+   <label for="pcol">Colors you love</label><input type="text" id="pcol" placeholder="black, oxblood, cream">
+   <label for="pavoid">Avoid</label><input type="text" id="pavoid" placeholder="brown with black, head-to-toe denim">
+   <div class="row" style="margin-top:14px"><button class="btn p" id="psave">Save preferences</button><button class="btn s" id="preset">Reset</button></div>
+  </div>
+  <div class="card" id="ins"></div>
+  <div class="card">
+   <p class="lbl">Haptics</p>
+   <label class="row sp" style="margin:0;font-size:16px"><span>Vibrate on taps, saves and errors</span><input type="checkbox" id="hapt" switch style="width:24px;height:24px"></label>
+   <p class="note" id="haptn" style="margin:6px 0 0"></p>
+  </div>
+  <div class="card">
+   <p class="lbl">Reminders</p>
+   <p style="margin:0">Push reminders to plan or log outfits need the FORME phone app, which this web version isn't. Until then, Today shows what's left to do each day.</p>
+  </div>
+  <div class="card">
+   <p class="lbl">Your data</p>
+   <p style="margin:0 0 6px" id="store"></p>
+   <p class="note" style="margin:0 0 12px">Photos and records live in your private FORME. Export them any time, or delete everything.</p>
+   <div class="row"><button class="btn s" id="export">Export my data</button><button class="btn o" id="wipe">Delete all data</button></div>
+  </div>
+ </div>
+</section>
+</main>
+
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="wel" id="wel" hidden><div class="bgfx"></div><div class="wbox glass" id="wbox"></div></div>
+<div class="toast" id="toast" hidden role="status"><span id="tmsg"></span><button id="tundo">Undo</button></div>
+<input type="file" id="photo" accept="image/*" hidden>
+
+<script>
+{
+/* ================= constants ================= */
+const CATS={top:'Tops',dress:'Dresses',bottom:'Bottoms',outer:'Outerwear',shoes:'Shoes',bag:'Bags',acc:'Accessories'};
+const ONE={top:'Top',dress:'Dress',bottom:'Bottom',outer:'Outerwear',shoes:'Shoes',bag:'Bag',acc:'Accessory'};
+const STAT={available:'Available',dirty:'In laundry',unavailable:'Unavailable',repair:'Under repair'};
+const SLOTS=[{k:'outer',label:'Outerwear',cats:['outer'],opt:1},{k:'top',label:'Top or dress',cats:['top','dress']},{k:'bottom',label:'Bottom',cats:['bottom']},{k:'shoes',label:'Shoes',cats:['shoes']},{k:'bag',label:'Bag',cats:['bag'],opt:1},{k:'acc',label:'Accessory',cats:['acc'],opt:1}];
+const P={top:'M30 18L42 13Q50 22 58 13L70 18L89 34L79 45L70 38L70 86L30 86L30 38L21 45L11 34Z',outer:'M30 15L44 11L50 30L56 11L70 15L86 30L90 80L80 82L72 46L72 90L28 90L28 46L20 82L10 80L14 30Z',dress:'M38 8L45 8Q50 15 55 8L62 8L64 33L58 40L82 91L18 91L42 40L36 33Z',bottom:'M28 8L72 8L77 91L56 91L50 34L44 91L23 91Z',skirt:'M33 18L67 18L85 80L15 80Z',shoes:'M12 60L12 40L29 40Q35 54 52 56L82 62Q91 64 91 72L91 77L12 77Z',bag:'M22 40L78 40L85 88L15 88Z',acc:'M14 66Q50 76 86 66L86 61Q72 59 67 57Q65 28 50 28Q35 28 33 57Q28 59 14 61Z'};
+const AES=['Minimal','Classic','Preppy','Streetwear','Romantic','Edgy','Boho','Sporty','Avant-garde','Vintage'];
+const FIT=['Relaxed','Tailored','Oversized','Fitted','Mixed'];
+const FORM=['Casual','Smart casual','Business','Dressy'];
+const QUICK=['Work day','Date night','Weekend errands','Dinner with friends','Rainy commute','Interview'];
+/* brand catalog: Name|alias,alias */
+const BRANDS=`Zara|zara home;H&M|hm,h and m,hennes;Uniqlo|uni qlo;Mango|mng;COS|cos stores;& Other Stories|other stories,and other stories;Arket;Massimo Dutti|massimo;Bershka;Pull&Bear|pull and bear,pull bear;Stradivarius|stradi;Gap|the gap;Banana Republic|br;Old Navy;J.Crew|jcrew,j crew;Madewell;Everlane;Aritzia|wilfred,babaton,tna;Reformation|ref;Levi's|levis,levi strauss;Wrangler;Lee;Dr. Martens|doc martens,docs,dr martens;Converse|chuck taylor;Vans;Nike|air jordan,jordan;Adidas|addidas,adidas originals;New Balance|nb;Puma;Reebok;Asics;Salomon;On|on running;Hoka|hoka one one;Birkenstock|birks;Crocs;UGG|ugg australia;Steve Madden|steve maden;Sam Edelman;Coach;Kate Spade;Michael Kors|mk;Tory Burch;Marc Jacobs;Ralph Lauren|polo ralph lauren,polo;Tommy Hilfiger|tommy;Calvin Klein|ck;Lacoste;Fred Perry;Carhartt|carhartt wip;Dickies;Patagonia;The North Face|north face,tnf;Arc'teryx|arcteryx;Columbia;L.L.Bean|llbean,ll bean;Barbour;Burberry;Gucci;Prada;Miu Miu;Louis Vuitton|lv;Chanel;Dior|christian dior;Saint Laurent|ysl,yves saint laurent;Balenciaga;Bottega Veneta|bottega;Loewe;Celine|céline;Fendi;Givenchy;Valentino;Versace;Hermès|hermes;Jacquemus;Ganni;Acne Studios|acne;Toteme|totême;The Row;Khaite;Sandro;Maje;Ba&sh|bash,ba and sh;Isabel Marant;A.P.C.|apc;Ami Paris|ami;Our Legacy;Stüssy|stussy;Supreme;Kith;Fear of God|essentials,fog;Off-White|off white;Stone Island;Comme des Garçons|cdg,comme des garcons;Issey Miyake|pleats please;Maison Margiela|margiela,mm6;Jil Sander;Max Mara|maxmara;Ted Baker;AllSaints|all saints;Reiss;Whistles;Free People|fp;Anthropologie|anthro;Urban Outfitters|uo;Princess Polly;Shein;ASOS|asos design;Topshop;Boohoo;PrettyLittleThing|plt;Fashion Nova;Skims;Lululemon|lulu;Alo Yoga|alo;Abercrombie & Fitch|abercrombie,a&f,af;Hollister;American Eagle|ae,aerie;Brandy Melville|brandy;Lands' End|lands end;Eileen Fisher;Theory;Vince;Sézane|sezane;Rouje;Doen|dôen;Agolde;Citizens of Humanity|coh;Mother|mother denim;Frame|frame denim;Re/Done|redone,re done;Ray-Ban|rayban,ray ban;Mejuri;Pandora;Swarovski;Telfar;Polène|polene;JW Anderson|jw;Nanushka;Cult Gaia;Rag & Bone|rag and bone;Proenza Schouler|proenza;Staud;Rixo;Simone Rocha;Molly Goddard;Wales Bonner;Bode;Kenzo;Moncler;Canada Goose;Veja;Common Projects;Golden Goose|ggdb;Onitsuka Tiger|onitsuka;Clarks;Timberland|timbs;Red Wing|redwing;Blundstone|blunnies;Loake;Church's|churchs;G.H. Bass|bass weejuns;Sperry`.split(';').map(s=>{const [n,a]=s.split('|');return {n,a:(a||'').split(',').filter(Boolean)}});
+const SAMPLE=[['Boxy tee','top','T-shirt','#f2efe8','ivory','solid','boxy','minimal, basic','any','COS'],['Merino crewneck','top','Sweater','#651f32','oxblood','solid','regular','classic, cozy','cold','Uniqlo'],['Poplin shirt','top','Button-down','#e7ecf3','pale blue','stripe','relaxed','preppy, crisp','any','Arket'],['Ribbed tank','top','Tank','#171717','black','solid','fitted','minimal, layering','warm','Zara'],['Pleated trousers','bottom','Trousers','#2b2b2e','charcoal','solid','wide-leg','tailored, polished','any','Massimo Dutti'],['Straight jeans','bottom','Jeans','#7d9cc0','mid wash','solid','straight','casual, classic','any',"Levi's"],['Satin midi skirt','bottom','Skirt','#dfe797','citron','solid','bias cut','romantic, going out','warm','& Other Stories'],['Slip dress','dress','Midi dress','#1d1d1f','black','solid','bias cut','evening, minimal','warm','Reformation'],['Knit polo dress','dress','Knit dress','#b9bbc1','silver grey','solid','fitted','preppy, cozy','cold','Mango'],['Wool coat','outer','Coat','#c19a6b','camel','solid','oversized','classic, polished','cold','Toteme'],['Leather jacket','outer','Jacket','#1a1a1a','black','solid','cropped','edgy, cool','any','AllSaints'],['White sneakers','shoes','Sneakers','#f4f4f2','white','solid','low-top','casual, clean','any','Veja'],['Loafers','shoes','Loafers','#3a1d14','espresso','solid','classic','preppy, polished','any','G.H. Bass'],['Chelsea boots','shoes','Boots','#141414','black','solid','ankle','edgy, rainy day','cold','Blundstone'],['Shoulder bag','bag','Shoulder bag','#651f32','oxblood','solid','baguette','polished, going out','any','Polène'],['Silver hoops','acc','Earrings','#c9ccd2','silver','solid','','minimal, everyday','any','Mejuri']];
+
+/* ================= helpers ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const hexOk=h=>/^#[0-9a-f]{6}$/i.test(h||'');
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ymd(new Date());
+const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const fmt=(s,o)=>pd(s).toLocaleDateString(undefined,o||{weekday:'short',month:'short',day:'numeric'});
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const safeImg=u=>typeof u==='string'&&/^(\/_blob\/|data:image\/|blob:)/.test(u);
+function shade(h,f){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=f<0?0:255,a=Math.abs(f);r=Math.round((t-r)*a+r);g=Math.round((t-g)*a+g);b=Math.round((t-b)*a+b);return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+function art(it){
+ if(!it) return '';
+ if(safeImg(it.photo)) return `<img src="${esc(it.photo)}" alt="${esc(it.name)}" loading="lazy">`;
+ const k=it.cat==='bottom'&&/skirt/i.test((it.name||'')+(it.sub||''))?'skirt':it.cat;const d=P[k]||P.top;const c=hexOk(it.color)?it.color:'#b9bbc1';const s=shade(c,-.45);
+ return `<svg viewBox="0 0 100 100" role="img" aria-label="${esc(it.name)}"><ellipse cx="50" cy="95" rx="32" ry="3.5" fill="#00000020"/>${k==='bag'?`<path d="M35 40Q35 17 50 17Q65 17 65 40" fill="none" stroke="${s}" stroke-width="5"/>`:''}<path d="${d}" fill="${c}"/><path d="${d}" fill="url(#sh)" stroke="${s}" stroke-width="2" stroke-linejoin="round"/>${k==='outer'?`<path d="M50 30L50 90" stroke="${s}" stroke-width="2"/>`:''}</svg>`}
+const strip=list=>`<div class="strip">${list.filter(Boolean).map(x=>`<div class="art">${art(x)}</div>`).join('')}</div>`;
+
+/* ================= state & storage ================= */
+const S={items:[],looks:[],entries:[],plans:[],inspos:[],prefs:{},me:null};
+const ARR={item:'items',look:'looks',entry:'entries',plan:'plans',inspo:'inspos'};
+let mode='local',dbx=null,base='',sample=null,assets=null,imgAI=false,downloads=null,synced=false;
+function loadLocal(){try{const v=JSON.parse(localStorage.getItem('forme.v2')||'{}');for(const k in S)if(v[k])S[k]=v[k]}catch{}}
+function saveLocal(){try{localStorage.setItem('forme.v2',JSON.stringify(S))}catch{toast('This device is out of space. Try fewer photos.')}}
+async function put(o){
+ if(o.kind==='prefs'){S.prefs=o}else if(o.kind==='me'){S.me=o}else{const a=S[ARR[o.kind]];const i=a.findIndex(x=>x.id===o.id);i<0?a.push(o):a[i]=o}
+ if(mode==='db'){try{await dbx.doc(base+'/'+o.id).set(o)}catch{toast('Could not save. Check your connection and try again.')}}else saveLocal();
+ render()}
+async function del(o){
+ const a=S[ARR[o.kind]];const i=a.findIndex(x=>x.id===o.id);if(i>=0)a.splice(i,1);
+ if(mode==='db'){try{await dbx.doc(base+'/'+o.id).delete()}catch{}}else saveLocal();
+ render()}
+const byId=id=>S.items.find(x=>x.id===id);
+const live=it=>it&&!it.archived;
+const avail=it=>live(it)&&(it.status||'available')==='available';
+let W={};
+function wearStats(){W={};for(const e of S.entries)for(const p of e.pieces||[]){const w=W[p.id]||(W[p.id]={n:0,last:''});w.n++;if(e.date>w.last)w.last=e.date}}
+const snap=it=>({id:it.id,name:it.name,cat:it.cat,color:it.color,photo:it.photo||null});
+
+/* ================= routing ================= */
+const TABS=['today','closet','atelier','diary','profile'];
+let rt=0;
+function slide(box,el,ind){if(!el||!ind||!box.getClientRects().length)return;ind.style.width=el.offsetWidth+'px';ind.style.transform=`translateX(${el.offsetLeft}px)`}
+function moveInd(){slide($('nav'),$('nav').querySelector('[aria-current]'),$('ind'))}
+function stagger(sec){sec.querySelectorAll('.grid,.redis,.looks,.week,.ib,.stats,.pg').forEach(g=>[...g.children].forEach((c,i)=>c.style.setProperty('--i',Math.min(i,14))))}
+function enter(sec){sec.classList.remove('in');void sec.offsetWidth;stagger(sec);sec.classList.add('in');clearTimeout(rt);rt=setTimeout(()=>sec.classList.remove('in'),1500)}
+let curTab=null;const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const canVT=()=>typeof document.startViewTransition==='function'&&!RM.matches;
+function vt(dir,fn){if(!canVT())return fn(),false;const r=document.documentElement;r.dataset.dir=dir;r.classList.add('vt');try{const t=document.startViewTransition(fn);t.finished.finally(()=>r.classList.remove('vt'))}catch{r.classList.remove('vt');fn();return false}return true}
+function route(){if(!$('ov').hidden)closeSheet();const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
+ const apply=anim=>{TABS.forEach(x=>{$('v-'+x).hidden=x!==t;x===t?$('t-'+x).setAttribute('aria-current','page'):$('t-'+x).removeAttribute('aria-current')});scrollTo(0,0);moveInd();if(anim)enter($('v-'+t));if(t==='atelier')seg(aview,true)};
+ const prev=curTab;curTab=t;
+ if(prev&&prev!==t&&$('pre')===null&&vt(TABS.indexOf(t)>TABS.indexOf(prev)?'fwd':'back',()=>apply(false)))return;
+ apply(true)}
+new ResizeObserver(()=>{moveInd();slide($('seg'),$('seg').querySelector('[aria-pressed=true]'),$('seg').querySelector('i'))}).observe(document.body);
+addEventListener('hashchange',route);
+
+/* ================= haptics ================= */
+const HP={tap:8,select:14,success:[12,70,20],warn:[30,50,30]};
+let hapOn=true;try{hapOn=localStorage.getItem('forme.haptics')!=='off'}catch{}
+const canVibe=typeof navigator.vibrate==='function';
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let hsw=null;
+if(isIOS){hsw=document.createElement('label');hsw.setAttribute('aria-hidden','true');hsw.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;left:-9px;top:0';const c=document.createElement('input');c.type='checkbox';c.setAttribute('switch','');c.tabIndex=-1;hsw.appendChild(c);document.body.appendChild(hsw)}
+function haptic(kind){if(!hapOn)return;const p=HP[kind]||HP.tap;
+ if(canVibe){try{navigator.vibrate(p)}catch{}}
+ else if(hsw){try{hsw.click();if(Array.isArray(p))setTimeout(()=>hsw.click(),p[1]||60)}catch{}}}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+ if(t.closest('.fav,.lock,.pk,.stars button,[data-cday]'))haptic('select');
+ else if(t.closest('nav a,.seg button,.chip,.arr,.wd,.ri,.it .open,.btn,.me,.drop,.ib button,#tundo'))haptic('tap')},true);
+/* ================= toast & sheet ================= */
+let undoFn=null,tt=0;
+function toast(m,undo){haptic(/could not|couldn't|isn't|add |pick |out of space|too empty|needs a moment/i.test(m)?'warn':'success');$('tmsg').textContent=m;undoFn=undo||null;$('tundo').hidden=!undo;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,undo?6000:2600)}
+$('tundo').addEventListener('click',()=>{undoFn&&undoFn();$('toast').hidden=true});
+let lastFocus=null;
+let shT=0;
+function openSheet(html){clearTimeout(shT);const sh=$('sheet');sh.classList.remove('out');sh.style.animation='none';void sh.offsetWidth;sh.style.animation='';lastFocus=document.activeElement;sh.innerHTML=html;$('ov').hidden=false;const f=$('sheet').querySelector('input:not([type=hidden]):not([type=file]),select,textarea,button');f&&f.focus()}
+function closeSheet(){const sh=$('sheet');sh.classList.add('out');clearTimeout(shT);shT=setTimeout(()=>{$('ov').hidden=true;sh.classList.remove('out');sh.innerHTML=''},200);lastFocus&&lastFocus.focus&&lastFocus.focus()}
+$('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeSheet()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeSheet()});
+function confirmSheet(title,msg,ok,fn){openSheet(`<h3>${esc(title)}</h3><p>${esc(msg)}</p><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn s" id="cx">Cancel</button><button class="btn o" id="cok">${esc(ok)}</button></div>`);$('cx').onclick=closeSheet;$('cok').onclick=()=>{closeSheet();fn()}}
+
+/* ================= AI ================= */
+function prefsText(){const p=S.prefs||{};return `Style profile (always respect): aesthetics ${(p.aes||[]).join(', ')||'not set'}; fit ${(p.fit||[]).join(', ')||'not set'}; usual formality ${p.form||'not set'}; loves colors ${p.col||'not set'}; avoid ${p.avoid||'nothing stated'}.`}
+const desc=it=>`${it.id} | ${ONE[it.cat]}${it.sub?' / '+it.sub:''} | ${it.name} | ${it.cname||it.color}${it.pattern&&it.pattern!=='solid'?' '+it.pattern:''} | ${(it.style||[]).join(', ')} | season ${it.season||'any'}${it.fav?' | favorite':''}`;
+async function ask(prompt,opts){if(!sample)return null;try{return await sample.json(prompt,opts)}catch(e){if(e?.code==='rate_limited')toast('The stylist needs a moment. Try again shortly.');return null}}
+
+/* ================= TODAY ================= */
+function renderToday(){
+ const t=today();$('tdate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+ const logged=S.entries.filter(e=>e.date===t),plan=S.plans.find(p=>p.date===t);
+ let h;
+ if(!S.items.length) h=`<p class="note" style="margin:0 0 4px">Get started</p><h3 style="font-size:30px;margin-bottom:10px">Digitize your closet.</h3><p style="margin:0 0 16px">Scan a few pieces and FORME starts styling you from what you already own.</p><div class="row"><button class="btn p" data-go="scan">Scan a piece</button><button class="btn" data-go="sample">Explore with a sample closet</button></div>`;
+ else if(logged.length) h=`<p class="note" style="margin:0 0 4px">Logged today</p><h3 style="font-size:30px">${esc(logged[0].name||'Today\'s outfit')}</h3>${strip(logged[0].pieces)}<div class="row" style="margin-top:12px"><a class="btn" href="#diary">Open diary</a></div>`;
+ else if(plan) h=`<p class="note" style="margin:0 0 4px">Planned for today</p><h3 style="font-size:30px">${esc(plan.name||'Today\'s look')}</h3>${strip(plan.pieces.map(byId))}<div class="row" style="margin-top:12px"><button class="btn p" data-logplan="${esc(plan.id)}">Log as worn</button><button class="btn" data-openplan="${esc(plan.id)}">Change it</button></div>`;
+ else h=`<p class="note" style="margin:0 0 4px">Nothing planned yet</p><h3 style="font-size:30px;margin-bottom:12px">Where are you headed?</h3><form id="tform" class="row"><input type="text" id="tq" placeholder="Office, then dinner downtown" aria-label="Where are you headed today" style="flex:1 1 200px"><button class="btn p">Style me</button></form><div class="row" style="margin-top:12px"><a class="btn" href="#atelier">Build it myself</a><button class="btn" data-go="log">Log what I'm wearing</button></div>`;
+ $('tstate').innerHTML=h;
+ const f=$('tform');if(f)f.onsubmit=e=>{e.preventDefault();$('prompt').value=$('tq').value.trim()||'An easy, put-together look for today';location.hash='atelier';generate()};
+ const m=t.slice(0,7),days=new Set(S.entries.filter(e=>e.date.startsWith(m)).map(e=>e.date)).size;
+ $('tstats').innerHTML=[[S.items.filter(live).length,'pieces in closet'],[S.looks.length,'saved looks'],[days,'days logged this month']].map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('')+`<p class="note" style="grid-column:1/-1;margin:0">${logged.length?'Today is logged. Nice.':'Today isn\'t logged yet.'}</p>`;
+ const re=S.items.filter(avail).sort((a,b)=>((W[a.id]?.n||0)-(W[b.id]?.n||0))||((W[a.id]?.last||'').localeCompare(W[b.id]?.last||''))||((a.at||0)-(b.at||0))).slice(0,4);
+ $('tredis').innerHTML=re.length?`<div class="redis">${re.map(x=>`<button class="ri" data-styleit="${esc(x.id)}"><div class="art">${art(x)}</div><b style="font-size:14px">${esc(x.name)}</b><span class="note">${W[x.id]?'Last worn '+esc(fmt(W[x.id].last,{month:'short',day:'numeric'})):'Never worn'}</span></button>`).join('')}</div>`:'<p class="note">Your rediscoveries show up here once you add pieces.</p>';
+ $('tweek').innerHTML=Array.from({length:7},(_,i)=>{const d=addDays(t,i),p=S.plans.find(x=>x.date===d),e=S.entries.find(x=>x.date===d);const first=e?e.pieces[0]:p?byId(p.pieces.find(id=>byId(id))):null;
+  return `<button class="wd ${i?'':'t'}" data-day="${d}"><span>${esc(fmt(d,{weekday:'short'}))}</span><b>${pd(d).getDate()}</b>${first?`<div class="art">${art(first)}</div>`:'<span class="note">Open</span>'}</button>`}).join('');
+}
+
+/* ================= CLOSET ================= */
+const F={cat:'all'};
+function fillSelect(id,label,vals){const el=$(id),cur=el.value;el.innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join('');el.value=vals.includes(cur)?cur:''}
+function renderCloset(){
+ const all=S.items;
+ fillSelect('fbrand','All brands',[...new Set(all.map(x=>x.brand).filter(Boolean))].sort());
+ fillSelect('fcolor','All colors',[...new Set(all.map(x=>(x.cname||'').toLowerCase()).filter(Boolean))].sort());
+ $('cats').innerHTML=[['all','All'],...Object.entries(CATS)].map(([k,l])=>`<button class="chip" data-cat="${k}" aria-pressed="${F.cat===k}">${l} <span class="note">${k==='all'?all.filter(live).length:all.filter(x=>live(x)&&x.cat===k).length}</span></button>`).join('');
+ const q=$('q').value.trim().toLowerCase(),br=$('fbrand').value,co=$('fcolor').value,se=$('fseason').value,st=$('fstatus').value,so=$('fsort').value;
+ let list=all.filter(x=>(st==='archived'?x.archived:!x.archived)&&(F.cat==='all'||x.cat===F.cat)&&(!br||x.brand===br)&&(!co||(x.cname||'').toLowerCase()===co)&&(!se||(x.season||'any')===se)&&(!st||st==='archived'||(st==='fav'?x.fav:(x.status||'available')===st))&&(!q||[x.name,x.brand,x.cname,x.sub,x.pattern,x.material,...(x.style||[])].join(' ').toLowerCase().includes(q)));
+ const n=x=>W[x.id]?.n||0,l=x=>W[x.id]?.last||'';
+ list.sort(so==='name'?(a,b)=>a.name.localeCompare(b.name):so==='most'?(a,b)=>n(b)-n(a):so==='least'?(a,b)=>n(a)-n(b):so==='last'?(a,b)=>l(b).localeCompare(l(a)):(a,b)=>(b.at||0)-(a.at||0));
+ const lv=all.filter(live).length;
+ $('ccount').textContent=lv?`${lv} piece${lv>1?'s':''}${all.some(x=>x.sample)?' · includes sample pieces':''}`:'';
+ $('closet').innerHTML=!all.length?`<div class="empty"><h3>Rediscover your wardrobe.</h3><p class="sub" style="margin:0 auto 14px">Photograph a piece on a plain background. FORME cuts it out and fills in the details.</p><div class="row" style="justify-content:center"><button class="btn p" data-go="scan">Scan a piece</button><button class="btn" data-go="sample">Explore with a sample closet</button></div></div>`
+ :list.length?`<div class="grid">${list.map(x=>{const s=x.status||'available';return `<div class="it"><button class="open" data-edit="${esc(x.id)}"><div class="art">${art(x)}</div><b>${esc(x.name)}</b><small>${esc(x.brand||ONE[x.cat])}${x.cname?' · '+esc(x.cname):''}</small><small>${n(x)?`Worn ${n(x)}×`:'Not worn yet'}</small></button>${s!=='available'?`<span class="badge ${s==='unavailable'?'x':''}">${STAT[s]}</span>`:x.archived?'<span class="badge x">Archived</span>':''}<button class="fav" data-fav="${esc(x.id)}" aria-pressed="${!!x.fav}" aria-label="Favorite ${esc(x.name)}"><svg viewBox="0 0 24 24"><use href="#i-heart"/></svg></button></div>`}).join('')}</div>`
+ :'<p class="sub">Nothing matches these filters.</p>'}
+['q','fbrand','fcolor','fseason','fstatus','fsort'].forEach(i=>$(i).addEventListener('input',renderCloset));
+
+/* ---------- photo processing ---------- */
+function cutout(cv){
+ const w=cv.width,h=cv.height,ctx=cv.getContext('2d',{willReadFrequently:true}),img=ctx.getImageData(0,0,w,h),p=img.data;
+ const rs=[],gs=[],bs=[],add=(x,y)=>{const i=(y*w+x)*4;rs.push(p[i]);gs.push(p[i+1]);bs.push(p[i+2])};
+ for(let x=0;x<w;x+=3){add(x,0);add(x,h-1)}for(let y=0;y<h;y+=3){add(0,y);add(w-1,y)}
+ const med=a=>a.sort((m,n)=>m-n)[a.length>>1],R=med(rs),G=med(gs),B=med(bs),T=52*52;
+ const dist=i=>{const r=p[i]-R,g=p[i+1]-G,b=p[i+2]-B;return r*r+g*g+b*b};
+ const bg=new Uint8Array(w*h),st=[];
+ const push=k=>{if(!bg[k]&&dist(k*4)<T){bg[k]=1;st.push(k)}};
+ for(let x=0;x<w;x++){push(x);push((h-1)*w+x)}for(let y=0;y<h;y++){push(y*w);push(y*w+w-1)}
+ while(st.length){const k=st.pop(),x=k%w,y=(k-x)/w;if(x>0)push(k-1);if(x<w-1)push(k+1);if(y>0)push(k-w);if(y<h-1)push(k+w)}
+ let c=0;for(let k=0;k<w*h;k++)if(bg[k])c++;const f=c/(w*h);if(f<.08||f>.93)return null;
+ for(let k=0;k<w*h;k++){if(bg[k])p[k*4+3]=0;else{const x=k%w;if((x>0&&bg[k-1])||(x<w-1&&bg[k+1])||(k>=w&&bg[k-w])||(k<w*h-w&&bg[k+w]))p[k*4+3]=150}}
+ const o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').putImageData(img,0,0);return o}
+function toCanvas(bm,max){const k=Math.min(1,max/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return c}
+const blobOf=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
+async function storeImg(blob,canvas,type){
+ if(assets){try{const a=await assets.upload(blob);return '/_blob/'+a.id}catch{}}
+ const s=toCanvas(canvas,360);return s.toDataURL(type==='image/png'?'image/webp':'image/jpeg',.8)}
+
+/* ---------- brand combobox ---------- */
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9& ]/g,'').trim();
+function lev1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++}else{if(++e>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}}return e+(a.length-i)+(b.length-j)<=1}
+function brandMatches(q){
+ const n=norm(q);let recent=[];try{recent=JSON.parse(localStorage.getItem('forme.recentBrands')||'[]')}catch{}
+ const mine=[...new Set(S.items.map(x=>x.brand).filter(Boolean))];
+ const pool=[...BRANDS,...mine.filter(m=>!BRANDS.some(b=>b.n===m)).map(m=>({n:m,a:[]}))];
+ if(!n)return [...new Set([...recent,...mine])].slice(0,6).map(x=>({n:x,why:'Recent'}));
+ const out=[];for(const b of pool){const nm=norm(b.n);let s=0,why='';
+  if(nm.startsWith(n))s=100;else if(nm.split(' ').some(w=>w.startsWith(n)))s=80;else if(b.a.some(a=>norm(a).startsWith(n))){s=70;why='Also known as '+b.a.find(a=>norm(a).startsWith(n))}else if(n.length>=4&&lev1(n,nm.slice(0,n.length)))s=40;else if(n.length>=4&&nm.includes(n))s=30;
+  if(s){if(recent.includes(b.n))s+=15;out.push({n:b.n,s,why})}}
+ return out.sort((a,b)=>b.s-a.s||a.n.length-b.n.length).slice(0,7)}
+function brandCombo(input){
+ const lb=document.createElement('ul');lb.className='lb';lb.id='blb';lb.setAttribute('role','listbox');lb.hidden=true;input.parentNode.appendChild(lb);
+ input.setAttribute('role','combobox');input.setAttribute('aria-controls','blb');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-expanded','false');
+ let opts=[],act=-1;
+ const show=()=>{const v=input.value.trim();opts=brandMatches(v);if(v&&!opts.some(o=>norm(o.n)===norm(v)))opts.push({n:v,why:'Add as custom brand'});opts.push({n:'Vintage / unbranded',why:''},{n:'Unknown',why:''});act=-1;
+  lb.innerHTML=opts.map((o,i)=>`<li role="option" id="bo${i}" data-i="${i}" aria-selected="false"><span>${esc(o.n)}</span><small>${esc(o.why)}</small></li>`).join('');lb.hidden=false;input.setAttribute('aria-expanded','true')};
+ const hide=()=>{lb.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant')};
+ const choose=i=>{const o=opts[i];if(!o)return;input.value=o.n==='Unknown'?'':o.n;hide();input.dataset.unknown=o.n==='Unknown'?'1':''};
+ const mark=()=>{[...lb.children].forEach((li,i)=>li.setAttribute('aria-selected',i===act));if(act>=0){input.setAttribute('aria-activedescendant','bo'+act);lb.children[act].scrollIntoView({block:'nearest'})}};
+ input.addEventListener('input',show);input.addEventListener('focus',show);input.addEventListener('blur',()=>setTimeout(hide,150));
+ input.addEventListener('keydown',e=>{if(lb.hidden)return;if(e.key==='ArrowDown'){act=Math.min(opts.length-1,act+1);mark();e.preventDefault()}else if(e.key==='ArrowUp'){act=Math.max(0,act-1);mark();e.preventDefault()}else if(e.key==='Enter'&&act>=0){choose(act);e.preventDefault()}else if(e.key==='Escape'){hide();e.stopPropagation()}});
+ lb.addEventListener('mousedown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();choose(+li.dataset.i)}});
+}
+function rememberBrand(b){if(!b||b==='Vintage / unbranded')return;try{const r=JSON.parse(localStorage.getItem('forme.recentBrands')||'[]').filter(x=>x!==b);r.unshift(b);localStorage.setItem('forme.recentBrands',JSON.stringify(r.slice(0,8)))}catch{}}
+
+/* ---------- item sheet ---------- */
+let IS=null; // {item, origBlob, origCv, cutBlob, cutCv, origUrl, cutUrl, useCut}
+const FIELDS=['name','cat','sub','color','cname','pattern','cut','style','season','occasion','material'];
+function itemSheet(it){
+ IS={item:it||null,useCut:true};
+ const v=it||{};const o=(k,l,sel)=>`<option value="${k}" ${sel===k?'selected':''}>${l}</option>`;
+ openSheet(`<form id="iform"><h3>${it?'Edit piece':'Scan a piece'}</h3>
+ <div class="ph2"><figure><div class="art" id="pv1">${it?art(it):'<span class="note" style="padding:10px;text-align:center">No photo yet</span>'}</div><figcaption id="pc1">${it&&safeImg(it.photo)?'Current photo':'Photo'}</figcaption></figure><figure><div class="art" id="pv2"></div><figcaption id="pc2"></figcaption></figure></div>
+ <div class="row" style="margin-top:10px"><button type="button" class="btn p" id="snap">${it?.photo?'Retake or replace':'Take or choose photo'}</button><label class="row" style="margin:0" id="cutl" hidden><input type="checkbox" id="usecut" checked style="width:22px;height:22px"> Use cutout</label></div>
+ <p class="note" id="scanst" style="margin:8px 0 0">${sample&&imgAI?'FORME suggests the details. Anything uncertain is marked for you to check.':'Add a photo, then fill in the details.'}</p>
+ <div id="f-name"><label for="i-name">Name</label><input type="text" id="i-name" value="${esc(v.name||'')}" placeholder="Merino crewneck"></div>
+ <div class="g2"><div id="f-cat"><label for="i-cat">Category</label><select id="i-cat">${Object.keys(CATS).map(k=>o(k,ONE[k],v.cat||'top')).join('')}</select></div><div id="f-sub"><label for="i-sub">Subcategory</label><input type="text" id="i-sub" value="${esc(v.sub||'')}" placeholder="Sweater"></div></div>
+ <div class="g2"><div id="f-color"><label for="i-color">Main color</label><input type="color" id="i-color" value="${hexOk(v.color)?v.color:'#651f32'}" style="width:100%;height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:2px"></div><div id="f-cname"><label for="i-cname">Color name</label><input type="text" id="i-cname" value="${esc(v.cname||'')}" placeholder="oxblood"></div></div>
+ <div class="g2"><div id="f-pattern"><label for="i-pattern">Pattern</label><input type="text" id="i-pattern" value="${esc(v.pattern||'')}" placeholder="solid, stripe, plaid"></div><div id="f-cut"><label for="i-cut">Cut</label><input type="text" id="i-cut" value="${esc(v.cut||'')}" placeholder="relaxed, cropped"></div></div>
+ <div id="f-style"><label for="i-style">Style (comma separated)</label><input type="text" id="i-style" value="${esc((v.style||[]).join(', '))}" placeholder="minimal, polished"></div>
+ <div class="g3"><div id="f-season"><label for="i-season">Season</label><select id="i-season">${o('','Not sure',v.season||'')}${o('any','All-season',v.season)}${o('warm','Warm',v.season)}${o('cold','Cold',v.season)}</select></div><div id="f-occasion"><label for="i-occasion">Occasion</label><input type="text" id="i-occasion" value="${esc(v.occasion||'')}" placeholder="work"></div><div id="f-material"><label for="i-material">Material</label><input type="text" id="i-material" value="${esc(v.material||'')}" placeholder="wool"></div></div>
+ <div class="combo"><label for="i-brand">Brand</label><input type="text" id="i-brand" value="${esc(v.brand||'')}" placeholder="Start typing, e.g. zar" autocomplete="off"></div>
+ <div class="g3"><div><label for="i-size">Size</label><input type="text" id="i-size" value="${esc(v.size||'')}" placeholder="M / 38"></div><div><label for="i-price">Price paid</label><input type="number" id="i-price" min="0" step="0.01" inputmode="decimal" value="${esc(v.price??'')}" placeholder="optional"></div><div><label for="i-bought">Bought</label><input type="date" id="i-bought" value="${esc(v.bought||'')}"></div></div>
+ <div class="g2"><div><label for="i-status">Availability</label><select id="i-status">${Object.entries(STAT).map(([k,l])=>o(k,l,v.status||'available')).join('')}</select></div><div><label>&nbsp;</label><label class="row" style="margin:0"><input type="checkbox" id="i-fav" ${v.fav?'checked':''} style="width:22px;height:22px"> Favorite</label><label class="row" style="margin:6px 0 0"><input type="checkbox" id="i-arch" ${v.archived?'checked':''} style="width:22px;height:22px"> Archived</label></div></div>
+ ${it&&W[it.id]?`<p class="note">Worn ${W[it.id].n}× · last on ${esc(fmt(W[it.id].last))}</p>`:''}
+ <div class="row sp" style="margin-top:18px">${it?'<button type="button" class="btn o" id="idel">Delete</button>':'<span></span>'}<div class="row"><button type="button" class="btn s" id="icancel">Cancel</button><button class="btn p" id="isave">Save</button></div></div></form>`);
+ brandCombo($('i-brand'));
+ $('snap').onclick=()=>{$('photo').value='';$('photo').click()};
+ $('usecut').onchange=e=>{IS.useCut=e.target.checked};
+ $('icancel').onclick=closeSheet;
+ if(it)$('idel').onclick=()=>{closeSheet();confirmSheet('Delete this piece?',`${it.name} will be removed from your closet. Diary entries keep their record of it.`,'Delete',()=>{del(it);toast('Deleted '+it.name,()=>put(it))})};
+ $('iform').onsubmit=saveItem;
+ if((v.unsure||[]).length)flag(v.unsure);
+}
+function flag(list){FIELDS.forEach(f=>{const el=$('f-'+f);el&&el.classList.toggle('chk',list.includes(f))})}
+$('photo').addEventListener('change',async e=>{const file=e.target.files[0];if(!file||!IS)return;
+ $('scanst').innerHTML='<span class="spin"></span> Processing photo…';
+ try{const bm=await createImageBitmap(file);const oc=toCanvas(bm,900);IS.origCv=oc;IS.origBlob=await blobOf(oc,'image/jpeg',.86);IS.origUrl=URL.createObjectURL(IS.origBlob);
+  const cc=cutout(toCanvas(bm,900));IS.cutCv=cc;IS.cutBlob=cc?await blobOf(cc,'image/png'):null;IS.cutUrl=IS.cutBlob?URL.createObjectURL(IS.cutBlob):null;
+  $('pv1').innerHTML=`<img src="${IS.origUrl}" alt="Original photo">`;$('pc1').textContent='Original';
+  if(IS.cutUrl){$('pv2').innerHTML=`<img src="${IS.cutUrl}" alt="Cutout">`;$('pc2').textContent='Cutout';$('cutl').hidden=false;$('usecut').checked=true;IS.useCut=true}
+  else{$('pv2').innerHTML='<span class="note" style="padding:10px;text-align:center">Background kept</span>';$('pc2').textContent='Cutout works best on a plain background';$('cutl').hidden=true;IS.useCut=false}
+ }catch{$('scanst').textContent='Could not read that photo. Try another, or fill in the details by hand.';return}
+ if(!(sample&&imgAI)){$('scanst').textContent='Photo added. Fill in the details below.';return}
+ $('scanst').innerHTML='<span class="spin"></span> Reading the garment…';
+ const r=await ask(`You catalog clothing for a wardrobe app. Look at this photo of ONE garment or accessory.
+Return only JSON with these keys:
+{"name":"2-4 word item name without color or brand","cat":"one of top, dress, bottom, outer, shoes, bag, acc","sub":"subcategory such as Sweater, Jeans, Loafers","color":"dominant color as #rrggbb","cname":"1-2 word color name","pattern":"solid, stripe, plaid, floral, print, etc.","cut":"short fit/cut description","style":["2-4 style words"],"season":"any, warm, cold, or null if not inferable","occasion":"short occasion or null if not inferable","material":"likely material or null if not reasonably inferable","unsure":["keys you are not confident about"]}
+Never guess the brand. Use null rather than guessing season, occasion or material.`,{images:[IS.origBlob],modelTier:'quick'});
+ if(!r||typeof r!=='object'){$('scanst').textContent='Could not read this one automatically. Retake the photo or fill it in below.';return}
+ const set=(id,v)=>{if(v!=null&&v!=='')$(id).value=String(v)};
+ set('i-name',r.name);if(CATS[r.cat])$('i-cat').value=r.cat;if(hexOk(r.color))$('i-color').value=r.color;set('i-cname',r.cname);set('i-sub',r.sub);set('i-pattern',r.pattern);set('i-cut',r.cut);
+ if(Array.isArray(r.style))$('i-style').value=r.style.map(String).join(', ');if(['any','warm','cold'].includes(r.season))$('i-season').value=r.season;set('i-occasion',r.occasion);set('i-material',r.material);
+ IS.unsure=Array.isArray(r.unsure)?r.unsure.filter(x=>FIELDS.includes(x)):[];if(r.material&&!IS.unsure.includes('material'))IS.unsure.push('material');flag(IS.unsure);
+ $('scanst').textContent=IS.unsure.length?'Done. Check the marked fields.':'Done. Everything is editable.'});
+async function saveItem(e){e.preventDefault();const b=$('isave');b.disabled=true;b.innerHTML='<span class="spin"></span> Saving';
+ const old=IS.item||{};let photo=old.photo||null,orig=old.orig||null;
+ if(IS.origBlob){orig=await storeImg(IS.origBlob,IS.origCv,'image/jpeg');photo=IS.useCut&&IS.cutBlob?await storeImg(IS.cutBlob,IS.cutCv,'image/png'):orig}
+ const g=id=>$(id).value.trim();const brand=g('i-brand');rememberBrand(brand);
+ const unsure=(IS.unsure||old.unsure||[]).filter(f=>{const el=$('f-'+f);return el&&el.classList.contains('chk')&&!IS.touched?.[f]});
+ const it={...old,kind:'item',id:old.id||'i'+uid(),name:g('i-name')||'Untitled piece',cat:$('i-cat').value,sub:g('i-sub'),color:$('i-color').value,cname:g('i-cname'),pattern:g('i-pattern'),cut:g('i-cut'),style:g('i-style').split(',').map(s=>s.trim()).filter(Boolean),season:$('i-season').value,occasion:g('i-occasion'),material:g('i-material'),brand,size:g('i-size'),price:$('i-price').value===''?null:+$('i-price').value,bought:$('i-bought').value,status:$('i-status').value,fav:$('i-fav').checked,archived:$('i-arch').checked,photo,orig,unsure:[],at:old.at||Date.now()};
+ void unsure;closeSheet();await put(it);toast(IS.item?'Saved':'Added to your closet')}
+
+/* ================= ATELIER ================= */
+const sel={},locks={};let cvSource='manual',cvWhy=null,anim={};
+const cands=(s,strict)=>S.items.filter(x=>s.cats.includes(x.cat)&&(strict?avail(x):live(x)));
+function slotOpts(s){const c=cands(s).map(x=>x.id);return s.opt?[null,...c]:c}
+const isDress=()=>byId(sel.top)?.cat==='dress';
+function fillSel(){SLOTS.forEach(s=>{const o=slotOpts(s);if(!o.includes(sel[s.k]??null))sel[s.k]=s.opt?null:(o.find(id=>avail(byId(id)))??o[0]??null)})}
+function current(){return SLOTS.filter(s=>!(s.k==='bottom'&&isDress())).map(s=>byId(sel[s.k])).filter(Boolean)}
+function renderCanvas(){
+ fillSel();
+ if(!S.items.filter(live).length){$('screen').innerHTML=`<div class="empty" style="border:0"><h3>Your canvas is empty.</h3><p class="note">Add pieces to your closet to start building looks.</p><div class="row" style="justify-content:center"><button class="btn p" data-go="scan">Scan a piece</button><button class="btn" data-go="sample">Explore with a sample closet</button></div></div>`;return}
+ $('screen').innerHTML=SLOTS.map(s=>{
+  if(s.k==='bottom'&&isDress())return '';
+  const o=slotOpts(s),it=byId(sel[s.k]),dis=o.length<2?'disabled':'';
+  const st=it&&(it.status||'available')!=='available'?` · <span style="color:var(--acc)">${STAT[it.status]}</span>`:'';
+  const body=it?`<div class="art">${art(it)}</div><div><small>${esc(s.label)}${st}</small><b>${esc(it.name)}</b><button class="lock" data-lock="${s.k}" aria-pressed="${!!locks[s.k]}"><svg viewBox="0 0 24 24"><use href="#i-lock"/></svg>${locks[s.k]?'Locked':'Lock'}</button></div>`:`<div>${s.opt?'Add '+esc(s.label.toLowerCase()):'No '+esc(s.label.toLowerCase())+' in your closet'}</div>`;
+  return `<div class="slot"><button class="arr" data-step="${s.k}" data-d="-1" aria-label="Previous ${esc(s.label)}" ${dis}>‹</button><div class="piece ${it?'':'none'} ${anim[s.k]||''}">${body}</div><button class="arr" data-step="${s.k}" data-d="1" aria-label="Next ${esc(s.label)}" ${dis}>›</button></div>`}).join('');
+ anim={};$('cvsrc').textContent=cvSource==='ai'?'Styled by AI':'Manual';
+ $('cvname').textContent=$('lookname').value.trim()||'Untitled look';
+ $('why').innerHTML=cvWhy?`<div class="why ${cvWhy.lim?'lim':''}"><p class="lbl" style="margin:0">${cvWhy.lim?'A note from the stylist':'Why it works'}</p><p style="margin:4px 0 0">${esc(cvWhy.text)}</p></div>`:'';
+}
+function step(k,d){const s=SLOTS.find(x=>x.k===k),o=slotOpts(s);if(!o.length)return;const i=o.indexOf(sel[k]??null);sel[k]=o[(i+d+o.length)%o.length];anim[k]=d>0?'sr':'sl';renderCanvas()}
+function shuffle(){SLOTS.forEach(s=>{if(locks[s.k])return;anim[s.k]='sr';const c=cands(s,1).map(x=>x.id);if(!c.length){if(s.opt)sel[s.k]=null;return}sel[s.k]=s.opt&&Math.random()<.5?null:pick(c)});cvSource='manual';cvWhy=null;renderCanvas()}
+function load(ids,name,src,why){SLOTS.forEach(s=>{if(!locks[s.k]){sel[s.k]=null;anim[s.k]='sr'}});ids.map(byId).filter(Boolean).forEach(it=>{const s=SLOTS.find(s=>s.cats.includes(it.cat));if(s&&!locks[s.k])sel[s.k]=it.id});if(name!=null)$('lookname').value=name;cvSource=src||'manual';cvWhy=why?{text:why}:null;renderCanvas()}
+async function generate(){
+ const av=S.items.filter(avail);
+ if(av.length<3){cvWhy={lim:1,text:'There aren\'t enough available pieces to build a full outfit. Add more to your closet, or mark pieces back as available.'};renderCanvas();return}
+ const locked=SLOTS.filter(s=>locks[s.k]&&sel[s.k]).map(s=>sel[s.k]);
+ const recent=new Set(S.entries.filter(e=>e.date>=addDays(today(),-7)).flatMap(e=>e.pieces.map(p=>p.id)));
+ const b=$('gen');b.disabled=true;$('genstat').innerHTML='<span class="spin"></span> Styling…';
+ const r=await ask(`You are FORME's personal stylist: confident, warm, editorial, concise. Build ONE outfit using only the user's available wardrobe below.
+Request: ${$('prompt').value.trim()||'A put-together everyday look'}
+Date: ${new Date().toDateString()}
+${prefsText()}
+Must include these locked piece ids: ${locked.join(', ')||'none'}
+Worn in the last 7 days (prefer other pieces unless requested): ${[...recent].join(', ')||'none'}
+Wardrobe (id | type / subcategory | name | color pattern | style | season):
+${av.map(desc).join('\n')}
+Rules: every id must come from the list; one dress OR one top plus one bottom; shoes if any exist; outerwear when weather or formality suits; optionally one bag and one accessory; harmonize colors; follow the style profile. If the wardrobe cannot reasonably satisfy the request, say so honestly instead of inventing clothes.
+Return only JSON: {"ok":true,"name":"2-4 word look name","ids":["..."],"why":"two short sentences on why it works"} or {"ok":false,"reason":"one sentence on what's missing and what to add"}`,{modelTier:'default'});
+ b.disabled=false;b.textContent='Style me again';$('genstat').textContent='';
+ if(r&&r.ok===false){cvWhy={lim:1,text:String(r.reason||'Your closet doesn\'t have what this request needs yet.')};renderCanvas();return}
+ let ids=Array.isArray(r?.ids)?r.ids.filter(id=>avail(byId(id))):[];
+ if(ids.length){locked.forEach(id=>{if(!ids.includes(id))ids.push(id)});load(ids,String(r.name||''),'ai',String(r.why||''));haptic('success');return}
+ shuffle();cvWhy={lim:1,text:sample?'The stylist couldn\'t answer just now, so this is a shuffle of your available pieces. Try again in a moment.':'The AI stylist isn\'t available in this view, so this is a shuffle of your available pieces.'};renderCanvas()}
+function saveLook(){const c=current();if(!c.length){toast('Add pieces to the canvas first');return}
+ const name=$('lookname').value.trim()||'Look '+(S.looks.length+1);
+ put({kind:'look',id:'l'+uid(),name,pieces:c.map(x=>x.id),source:cvSource,why:cvWhy&&!cvWhy.lim?cvWhy.text:'',at:Date.now()});toast('Saved to your lookbook')}
+function logEntry(date,pieces,extra){const e={kind:'entry',id:'e'+uid(),date,pieces:pieces.map(snap),name:'',occasion:'',notes:'',rating:0,photo:null,source:'manual',at:Date.now(),...extra};return put(e).then(()=>e)}
+async function wearToday(){const c=current();if(!c.length){toast('Add pieces to the canvas first');return}
+ const e=await logEntry(today(),c,{name:$('lookname').value.trim(),source:cvSource});toast('Logged as today\'s outfit',()=>del(e))}
+function planSheet(ids,name,plan){
+ openSheet(`<form id="pform"><h3>${plan?'Change plan':'Plan this look'}</h3>${strip(ids.map(byId))}<label for="p-date">Date</label><input type="date" id="p-date" value="${esc(plan?.date||addDays(today(),1))}" required><label for="p-name">Name</label><input type="text" id="p-name" value="${esc(name||'')}" placeholder="Monday meeting"><div class="row sp" style="margin-top:16px">${plan?'<button type="button" class="btn o" id="pdel">Remove plan</button>':'<span></span>'}<div class="row"><button type="button" class="btn s" id="pc">Cancel</button><button class="btn p">Save plan</button></div></div></form>`);
+ $('pc').onclick=closeSheet;if(plan)$('pdel').onclick=()=>{closeSheet();del(plan);toast('Plan removed',()=>put(plan))};
+ $('pform').onsubmit=e=>{e.preventDefault();const d=$('p-date').value;if(!d)return;closeSheet();put({kind:'plan',id:plan?.id||'p'+uid(),date:d,pieces:ids,name:$('p-name').value.trim(),at:Date.now()});toast('Planned for '+fmt(d))}}
+let aview='canvas';
+const SEGS=['canvas','inspo','book'];
+function seg(v,quiet){if(!quiet&&v!==aview&&vt(SEGS.indexOf(v)>SEGS.indexOf(aview)?'fwd':'back',()=>seg(v,true)))return;aview=v;['canvas','inspo','book'].forEach(x=>{$('sg-'+x).setAttribute('aria-pressed',v===x);const p=$('a-'+x);const was=p.hidden;p.hidden=v!==x;if(was&&!p.hidden&&!quiet){p.style.animation='none';void p.offsetWidth;p.style.animation='up .5s var(--ease) both'}});slide($('seg'),$('sg-'+v),$('seg').querySelector('i'))}
+['canvas','inspo','book'].forEach(x=>$('sg-'+x).onclick=()=>seg(x));
+function renderBook(){const L=[...S.looks].sort((a,b)=>b.at-a.at);
+ $('book').innerHTML=L.length?`<div class="looks">${L.map(l=>{const its=l.pieces.map(byId).filter(Boolean);return `<div class="card" style="padding:14px">${strip(its)}<h3 style="margin-top:6px">${esc(l.name)}</h3><p class="note" style="margin:0 0 6px">${l.source==='ai'?'Styled by AI':'Built by you'} · ${esc(new Date(l.at).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}${its.length<l.pieces.length?' · some pieces were removed':''}</p>${l.why?`<p style="margin:0 0 8px">${esc(l.why)}</p>`:''}<div class="row"><button class="btn p" data-lopen="${esc(l.id)}">Open</button><button class="btn c" data-lwear="${esc(l.id)}">Wear today</button><button class="btn s" data-lplan="${esc(l.id)}">Plan</button><button class="btn s" data-ldel="${esc(l.id)}">Delete</button></div></div>`}).join('')}</div>`
+ :'<div class="empty"><h3>Your lookbook is empty.</h3><p class="note">Save looks from the canvas to curate them here.</p></div>'}
+$('book').addEventListener('click',async e=>{const g=a=>e.target.closest('[data-'+a+']')?.dataset[a];let id;const L=id=>S.looks.find(l=>l.id===id);
+ if(id=g('lopen')){const l=L(id);SLOTS.forEach(s=>locks[s.k]=false);load(l.pieces,l.name,l.source,l.why);seg('canvas')}
+ if(id=g('lwear')){const l=L(id);const ps=l.pieces.map(byId).filter(Boolean);const en=await logEntry(today(),ps,{name:l.name,source:l.source,lookId:l.id});toast('Logged as today\'s outfit',()=>del(en))}
+ if(id=g('lplan')){const l=L(id);planSheet(l.pieces,l.name)}
+ if(id=g('ldel')){const l=L(id);del(l);toast('Look deleted',()=>put(l))}});
+$('quick').innerHTML=QUICK.map(q=>`<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+$('quick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){$('prompt').value=b.dataset.q;$('prompt').focus()}});
+$('gen').onclick=generate;$('shuffle').onclick=shuffle;
+$('clear').onclick=()=>{SLOTS.forEach(s=>{locks[s.k]=false;sel[s.k]=null});$('lookname').value='';cvSource='manual';cvWhy=null;SLOTS.forEach(s=>{if(!s.opt)sel[s.k]=undefined});renderCanvas()};
+$('savelook').onclick=saveLook;$('weartoday').onclick=wearToday;
+$('planbtn').onclick=()=>{const c=current();if(!c.length){toast('Add pieces to the canvas first');return}planSheet(c.map(x=>x.id),$('lookname').value.trim())};
+$('lookname').addEventListener('input',()=>$('cvname').textContent=$('lookname').value.trim()||'Untitled look');
+
+/* ================= DIARY ================= */
+let cm=new Date();cm.setDate(1);let selD=today();
+function renderDiary(){
+ const y=cm.getFullYear(),m=cm.getMonth();$('mtitle').textContent=cm.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ const first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()),t=today();
+ const hd=Array.from({length:7},(_,i)=>new Date(2024,0,7+i).toLocaleDateString(undefined,{weekday:'narrow'}));
+ let h=hd.map(d=>`<div class="h">${d}</div>`).join('');
+ for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const s=ymd(d);if(i>=35&&d.getMonth()!==m)break;
+  const es=S.entries.filter(e=>e.date===s),pl=S.plans.filter(p=>p.date===s);
+  const dots=es.slice(0,2).flatMap(e=>e.pieces.slice(0,3)).map(p=>`<i style="background:${hexOk(p.color)?p.color:'#b9bbc1'}"></i>`).join('');
+  h+=`<button class="day ${d.getMonth()!==m?'o':''} ${s===t?'t':''}" data-cday="${s}" aria-pressed="${s===selD}" aria-label="${esc(fmt(s,{weekday:'long',month:'long',day:'numeric'}))}${es.length?', '+es.length+' logged':''}${pl.length?', planned':''}"><b>${d.getDate()}</b><span class="dots">${dots}${pl.length&&!es.length?'<em>Plan</em>':''}</span></button>`}
+ $('cal').innerHTML=h;
+ const es=S.entries.filter(e=>e.date===selD),pl=S.plans.filter(p=>p.date===selD);
+ $('dayp').innerHTML=`<div class="row sp"><h3 style="margin:0">${esc(fmt(selD,{weekday:'long',month:'long',day:'numeric'}))}</h3><button class="btn s" data-go="log">Log for this day</button></div>`+
+  pl.map(p=>`<div class="entry"><p class="lbl" style="margin:0">Planned${p.name?' · '+esc(p.name):''}</p>${strip(p.pieces.map(byId))}<div class="row"><button class="btn p" data-logplan="${esc(p.id)}">Log as worn</button><button class="btn s" data-openplan="${esc(p.id)}">Change</button></div></div>`).join('')+
+  (es.length?es.map(entryHtml).join(''):`<p class="note">${pl.length?'':'Nothing logged or planned for this day.'}</p>`);
+ const H=[...S.entries].sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at).slice(0,30);
+ $('hist').innerHTML=H.length?H.map(entryHtml).join(''):'<p class="note">Logged outfits show up here, newest first.</p>'}
+function entryHtml(e){return `<div class="entry"><div class="row sp"><b>${esc(fmt(e.date))}${e.name?' · '+esc(e.name):''}</b><span class="rate" aria-label="${e.rating||0} of 5">${'★'.repeat(e.rating||0)}</span></div><p class="note" style="margin:0">${e.source==='ai'?'Styled by AI':'Built by you'}${e.occasion?' · '+esc(e.occasion):''}</p>${strip(e.pieces)}${safeImg(e.photo)?`<img class="ph" src="${esc(e.photo)}" alt="Outfit photo">`:''}${e.notes?`<p style="margin:6px 0">${esc(e.notes)}</p>`:''}<div class="row"><button class="btn s" data-eedit="${esc(e.id)}">Edit</button><button class="btn s" data-edel="${esc(e.id)}">Delete</button></div></div>`}
+$('mprev').onclick=()=>{cm.setMonth(cm.getMonth()-1);renderDiary()};$('mnext').onclick=()=>{cm.setMonth(cm.getMonth()+1);renderDiary()};
+let LS=null;
+function logSheet(entry,date,preset){
+ const e=entry||{date:date||selD,pieces:(preset?.pieces||[]).map(id=>byId(id)).filter(Boolean).map(snap),name:preset?.name||'',source:preset?.source||'manual',rating:0};
+ LS={entry,picked:new Set(e.pieces.map(p=>p.id)),snaps:Object.fromEntries(e.pieces.map(p=>[p.id,p])),rating:e.rating||0,photoBlob:null,photoCv:null};
+ const items=S.items.filter(x=>live(x)||LS.picked.has(x.id));
+ const extra=e.pieces.filter(p=>!byId(p.id));
+ openSheet(`<form id="lform"><h3>${entry?'Edit outfit':'Log an outfit'}</h3>
+ <div class="g2"><div><label for="l-date">Date</label><input type="date" id="l-date" value="${esc(e.date)}" required></div><div><label for="l-look">From a saved look</label><select id="l-look"><option value="">Pick pieces below</option>${S.looks.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('')}</select></div></div>
+ <label>Pieces worn</label><div class="pickg" id="l-pick">${items.map(x=>`<button type="button" class="pk" data-pk="${esc(x.id)}" aria-pressed="${LS.picked.has(x.id)}"><div class="art">${art(x)}</div>${esc(x.name)}</button>`).join('')}${extra.map(p=>`<button type="button" class="pk" data-pk="${esc(p.id)}" aria-pressed="true"><div class="art">${art(p)}</div>${esc(p.name)} (removed)</button>`).join('')}</div>
+ <div class="g2"><div><label for="l-name">Name</label><input type="text" id="l-name" value="${esc(e.name||'')}" placeholder="optional"></div><div><label for="l-occ">Occasion</label><input type="text" id="l-occ" value="${esc(e.occasion||'')}" placeholder="work, dinner"></div></div>
+ <label>How did it feel?</label><div class="stars" id="l-stars">${[1,2,3,4,5].map(n=>`<button type="button" data-st="${n}" aria-label="${n} star${n>1?'s':''}" aria-pressed="${n<=LS.rating}">★</button>`).join('')}</div>
+ <label for="l-notes">Notes</label><textarea id="l-notes" placeholder="Got compliments on the coat.">${esc(e.notes||'')}</textarea>
+ <div class="g2"><div><label for="l-src">Created by</label><select id="l-src"><option value="manual" ${e.source!=='ai'?'selected':''}>Me</option><option value="ai" ${e.source==='ai'?'selected':''}>AI stylist</option></select></div><div><label>Outfit photo</label><button type="button" class="btn s" id="l-ph" style="width:100%">${safeImg(e.photo)?'Replace photo':'Add photo'}</button><input type="file" id="l-file" accept="image/*" hidden></div></div>
+ <p class="note" id="l-phs">${safeImg(e.photo)?'Photo attached.':''}</p>
+ <div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn s" id="lc">Cancel</button><button class="btn p" id="lsave">${entry?'Save':'Log it'}</button></div></form>`);
+ $('lc').onclick=closeSheet;
+ $('l-pick').onclick=ev=>{const b=ev.target.closest('[data-pk]');if(!b)return;const id=b.dataset.pk;LS.picked.has(id)?LS.picked.delete(id):LS.picked.add(id);b.setAttribute('aria-pressed',LS.picked.has(id))};
+ $('l-look').onchange=ev=>{const l=S.looks.find(x=>x.id===ev.target.value);if(!l)return;LS.picked=new Set(l.pieces.filter(id=>byId(id)));[...$('l-pick').children].forEach(b=>b.setAttribute('aria-pressed',LS.picked.has(b.dataset.pk)));if(!$('l-name').value)$('l-name').value=l.name;$('l-src').value=l.source==='ai'?'ai':'manual';LS.lookId=l.id};
+ $('l-stars').onclick=ev=>{const b=ev.target.closest('[data-st]');if(!b)return;const n=+b.dataset.st;LS.rating=LS.rating===n?0:n;[...$('l-stars').children].forEach((x,i)=>x.setAttribute('aria-pressed',i<LS.rating))};
+ $('l-ph').onclick=()=>$('l-file').click();
+ $('l-file').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const bm=await createImageBitmap(f);LS.photoCv=toCanvas(bm,1100);LS.photoBlob=await blobOf(LS.photoCv,'image/jpeg',.85);$('l-phs').textContent='Photo ready.'}catch{$('l-phs').textContent='Could not read that photo.'}};
+ $('lform').onsubmit=async ev=>{ev.preventDefault();if(!LS.picked.size){toast('Pick at least one piece');return}
+  const b=$('lsave');b.disabled=true;let photo=entry?.photo||null;if(LS.photoBlob)photo=await storeImg(LS.photoBlob,LS.photoCv,'image/jpeg');
+  const pieces=[...LS.picked].map(id=>byId(id)?snap(byId(id)):LS.snaps[id]).filter(Boolean);
+  const o={...(entry||{}),kind:'entry',id:entry?.id||'e'+uid(),date:$('l-date').value,pieces,name:$('l-name').value.trim(),occasion:$('l-occ').value.trim(),notes:$('l-notes').value.trim(),rating:LS.rating,source:$('l-src').value,photo,lookId:LS.lookId||entry?.lookId||null,at:entry?.at||Date.now()};
+  closeSheet();selD=o.date;cm=pd(o.date);cm.setDate(1);await put(o);
+  if(preset?.planId){const p=S.plans.find(x=>x.id===preset.planId);if(p)del(p)}
+  toast(entry?'Saved':'Logged for '+fmt(o.date))}}
+$('logbtn').onclick=()=>logSheet(null,selD);
+
+/* ================= PROFILE ================= */
+let PF={};
+function chipSet(id,arr,multi,key){const cur=PF[key];$(id).innerHTML=arr.map(a=>`<button type="button" class="chip" aria-pressed="${multi?(cur||[]).includes(a):cur===a}">${esc(a)}</button>`).join('');[...$(id).children].forEach((b,i)=>b.onclick=()=>{const a=arr[i];if(multi){const s=new Set(PF[key]||[]);s.has(a)?s.delete(a):s.add(a);PF[key]=[...s]}else PF[key]=PF[key]===a?'':a;chipSet(id,arr,multi,key)})}
+function renderPrefs(){PF={aes:[...(S.prefs.aes||[])],fit:[...(S.prefs.fit||[])],form:S.prefs.form||''};chipSet('paes',AES,1,'aes');chipSet('pfit',FIT,1,'fit');chipSet('pform',FORM,0,'form');$('pcol').value=S.prefs.col||'';$('pavoid').value=S.prefs.avoid||''}
+$('psave').onclick=()=>{put({kind:'prefs',id:'prefs',...PF,col:$('pcol').value.trim(),avoid:$('pavoid').value.trim(),at:Date.now()});toast('Preferences saved')};
+$('preset').onclick=()=>confirmSheet('Reset preferences?','Your style profile will be cleared. Your closet and diary stay as they are.','Reset',()=>{put({kind:'prefs',id:'prefs',at:Date.now()});renderPrefs()});
+function renderInsights(){
+ const L=S.items.filter(live),ent=S.entries.length;
+ const priced=L.filter(x=>x.price!=null&&x.price!=='');const val=priced.reduce((a,x)=>a+(+x.price||0),0);
+ const money=v=>v.toLocaleString(undefined,{maximumFractionDigits:2});
+ const most=[...L].filter(x=>W[x.id]).sort((a,b)=>W[b.id].n-W[a.id].n).slice(0,3);
+ const never=L.filter(x=>!W[x.id]).length;
+ const cats=Object.keys(CATS).map(k=>[CATS[k],L.filter(x=>x.cat===k).length]).filter(c=>c[1]);const mx=Math.max(1,...cats.map(c=>c[1]));
+ const cpw=priced.filter(x=>W[x.id]).map(x=>[x,(+x.price||0)/W[x.id].n]).sort((a,b)=>a[1]-b[1]);
+ $('ins').innerHTML=`<p class="lbl">Wardrobe insights</p>${!L.length?'<p class="note">Insights appear once you add pieces and log outfits.</p>':`
+ <div class="g3" style="margin-bottom:14px"><div><div class="big">${L.length}</div><span class="note">pieces</span></div><div><div class="big">${S.looks.length}</div><span class="note">saved looks</span></div><div><div class="big">${ent}</div><span class="note">outfits logged</span></div></div>
+ <div class="bars">${cats.map(([l,n])=>`<div class="bar"><span>${esc(l)}</span><div><i style="width:${n/mx*100}%"></i></div><span>${n}</span></div>`).join('')}</div>
+ <p style="margin:14px 0 4px"><b>Most worn:</b> ${most.length?most.map(x=>`${esc(x.name)} (${W[x.id].n}×)`).join(', '):'log outfits to see this'}</p>
+ <p style="margin:0 0 4px"><b>Never logged:</b> ${never} of ${L.length} pieces</p>
+ <p style="margin:0 0 4px"><b>Wardrobe value:</b> ${priced.length?money(val):'add prices to see this'}${priced.length&&priced.length<L.length?` <span class="note">(${L.length-priced.length} pieces without a price aren't counted)</span>`:''}</p>
+ ${cpw.length?`<p style="margin:0"><b>Best cost per wear:</b> ${esc(cpw[0][0].name)} at ${money(cpw[0][1])}</p>`:''}
+ <p class="note" style="margin:10px 0 0">Wear counts come only from outfits logged in your diary.</p>`}`}
+$('export').onclick=async()=>{const data=JSON.stringify({exported:new Date().toString(),...S},null,2);
+ if(downloads){try{await downloads.save({filename:'forme-export-'+today()+'.json',data});return}catch{}}
+ try{await navigator.clipboard.writeText(data);toast('Your data was copied as JSON')}catch{toast('Export isn\'t available in this view')}};
+$('wipe').onclick=()=>confirmSheet('Delete all data?','This removes your account profile and every piece, look, plan, inspo, diary entry and preference. It can\'t be undone. Export first if you want a copy.','Delete everything',async()=>{const all=[...S.items,...S.looks,...S.entries,...S.plans,...S.inspos];if(mode==='db'){for(const o of all){try{await dbx.doc(base+'/'+o.id).delete()}catch{}}try{await dbx.doc(base+'/prefs').delete()}catch{}try{await dbx.doc(base+'/me').delete()}catch{}}for(const k of ['items','looks','entries','plans','inspos'])S[k]=[];S.prefs={};S.me=null;saveLocal();if(assets){try{const l=await assets.list();for(const a of l.assets||[])await assets.delete(a.id)}catch{}}render();renderPrefs();toast('All data deleted');showWelcome()});
+
+/* ================= INSPO ================= */
+let IN=null;
+function mapHtml(r){return `<p class="lbl" style="margin:0">The read</p><p style="margin:2px 0 8px">${esc(r.read)}</p><div class="map">${r.picks.map(p=>{const it=byId(p.id);return it?`<div class="mp"><div class="art">${art(it)}</div><div><b>${esc(it.name)}</b><div class="note">for the ${esc(p.for)}</div></div></div>`:''}).join('')}</div>${r.missing.length?`<p class="lbl" style="margin:10px 0 6px">Not in your closet yet</p><div class="miss">${r.missing.map(m=>`<span>${esc(m)}</span>`).join('')}</div>`:''}${r.tip?`<p class="note" style="margin:12px 0 0">Tip: ${esc(r.tip)}</p>`:''}`}
+function setRes(h){const c=$('ires');c.innerHTML=h;c.style.animation='none';void c.offsetWidth;c.style.animation='up .5s var(--ease) both'}
+async function inspoFile(f){if(!f)return;
+ try{const bm=await createImageBitmap(f);const cv=toCanvas(bm,1000);const blob=await blobOf(cv,'image/jpeg',.86);IN={blob,cv,url:URL.createObjectURL(blob)}}catch{toast('Could not read that picture');return}
+ $('idrop').innerHTML=`<img src="${IN.url}" alt="Your inspiration photo">`;
+ setRes(`<p class="lbl">Inspo loaded</p><h3>Let's make it yours.</h3><p style="margin:0 0 14px">The stylist will rebuild this look with pieces from your closet.</p><div class="row"><button class="btn p" id="irec">Recreate with my closet</button><button class="btn s" id="inew">Choose another</button></div>`);
+ $('irec').onclick=recreate;$('inew').onclick=()=>$('ifile').click()}
+async function recreate(){
+ const pool=S.items.filter(live);
+ if(pool.length<2){setRes(`<p class="lbl">Almost there</p><h3>Your closet is too empty.</h3><p>Add a few pieces first so there's something to recreate this with.</p><button class="btn p" data-go="scan">Scan a piece</button>`);return}
+ if(!(sample&&imgAI)){setRes(`<p class="lbl">Stylist unavailable</p><h3>Needs the AI stylist.</h3><p style="margin:0">Reading a photo needs the AI stylist, which isn't available in this view. Open FORME in Claude to use Inspo.</p>`);return}
+ setRes(`<p class="lbl">Working</p><h3><span class="spin"></span> Reading the look…</h3><p class="note" style="margin:0">Matching silhouettes, colors and mood to your closet.</p>`);
+ const r=await ask(`You are FORME's stylist. The image is a fashion inspiration photo. Recreate the outfit as closely as possible using ONLY the user's wardrobe below. Focus on the clothes; never describe the person's body or identity.
+${prefsText()} (matching the inspiration matters more than the profile here)
+Wardrobe (id | type / subcategory | name | color pattern | style | season):
+${pool.map(x=>desc(x)+((x.status||'available')!=='available'?' | currently '+STAT[x.status].toLowerCase():'')).join('\n')}
+Rules: ids only from the list; one dress OR one top plus one bottom; at most one outerwear, one pair of shoes, one bag, one accessory. Only pick a piece if it is a reasonable stand-in. If nothing fits, return empty picks.
+Return only JSON: {"name":"2-4 word look name","read":"one sentence on the inspiration look: silhouette, palette, mood","picks":[{"id":"wardrobe id","for":"the inspiration piece it stands in for, e.g. oversized grey blazer"}],"missing":["up to 3 short inspiration pieces with no good match"],"tip":"one styling tip to get closer to the inspiration"}`,{images:[IN.blob],modelTier:'default'});
+ if(!r||typeof r!=='object'){setRes(`<p class="lbl">Try again</p><h3>Couldn't read that one.</h3><p>The stylist didn't answer. Try again, or use a clearer photo of the outfit.</p><button class="btn p" id="irec">Try again</button>`);$('irec').onclick=recreate;return}
+ const picks=(Array.isArray(r.picks)?r.picks:[]).filter(p=>p&&live(byId(p.id))).map(p=>({id:p.id,for:String(p.for||'look')}));
+ IN.result={name:String(r.name||'Inspo look'),read:String(r.read||''),picks,missing:(Array.isArray(r.missing)?r.missing:[]).map(String).slice(0,3),tip:String(r.tip||'')};
+ const R=IN.result;
+ setRes(`<p class="lbl">Recreated from your closet</p><h3 style="font-size:28px">${esc(R.name)}</h3>${picks.length?'':'<p>Nothing in your closet is a close match yet.</p>'}${mapHtml(R)}<div class="row" style="margin-top:16px">${picks.length?'<button class="btn p" id="icv">Open on canvas</button>':''}<button class="btn c" id="isv">Save to inspo board</button><button class="btn s" id="inew">Try another</button></div>`);
+ if(picks.length)$('icv').onclick=()=>{SLOTS.forEach(s=>locks[s.k]=false);load(picks.map(p=>p.id),R.name,'ai',R.read);seg('canvas')};
+ $('isv').onclick=saveInspo;$('inew').onclick=()=>$('ifile').click()}
+async function saveInspo(){const b=$('isv');b.disabled=true;b.innerHTML='<span class="spin"></span> Saving';
+ const photo=await storeImg(IN.blob,IN.cv,'image/jpeg');await put({kind:'inspo',id:'n'+uid(),photo,...IN.result,at:Date.now()});b.textContent='Saved';toast('Saved to your inspo board')}
+function renderInspo(){const L=[...S.inspos].sort((a,b)=>b.at-a.at);
+ $('iboard').innerHTML=L.length?`<div class="ib">${L.map((n,i)=>`<button data-iopen="${esc(n.id)}" style="--i:${Math.min(i,14)}">${safeImg(n.photo)?`<img src="${esc(n.photo)}" alt="" loading="lazy">`:''}<span>${esc(n.name)}</span></button>`).join('')}</div>`:'<p class="note">Saved inspiration shows up here.</p>'}
+function inspoSheet(id){const n=S.inspos.find(x=>x.id===id);if(!n)return;
+ openSheet(`<div class="g2" style="align-items:start"><div>${safeImg(n.photo)?`<img src="${esc(n.photo)}" alt="Inspiration photo" style="width:100%;border-radius:20px">`:''}</div><div><h3>${esc(n.name)}</h3>${mapHtml({...n,picks:n.picks||[],missing:n.missing||[]})}</div></div><div class="row sp" style="margin-top:16px"><button class="btn o" id="ndel">Delete</button><div class="row"><button class="btn s" id="nc">Close</button>${(n.picks||[]).some(p=>byId(p.id))?'<button class="btn p" id="ncv">Open on canvas</button>':''}</div></div>`);
+ $('nc').onclick=closeSheet;$('ndel').onclick=()=>{closeSheet();del(n);toast('Inspo deleted',()=>put(n))};
+ const cv=$('ncv');if(cv)cv.onclick=()=>{closeSheet();SLOTS.forEach(s=>locks[s.k]=false);load(n.picks.map(p=>p.id),n.name,'ai',n.read);seg('canvas')}}
+$('idrop').onclick=()=>$('ifile').click();
+$('idrop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('ifile').click()}};
+$('ifile').onchange=e=>{inspoFile(e.target.files[0]);e.target.value=''};
+['dragenter','dragover'].forEach(t=>$('idrop').addEventListener(t,e=>{e.preventDefault();$('idrop').classList.add('over')}));
+['dragleave','drop'].forEach(t=>$('idrop').addEventListener(t,e=>{e.preventDefault();$('idrop').classList.remove('over')}));
+$('idrop').addEventListener('drop',e=>inspoFile(e.dataTransfer.files[0]));
+
+/* ================= ACCOUNT / SIGN UP ================= */
+let WS=null;
+const initials=n=>(n||'').trim().split(/\s+/).map(w=>w[0]||'').slice(0,2).join('').toUpperCase()||'F';
+const avHtml=(m,cls,url)=>`<div class="av ${cls||''}">${url?`<img src="${url}" alt="">`:m&&safeImg(m.avatar)?`<img src="${esc(m.avatar)}" alt="">`:esc(initials(m?.name))}</div>`;
+const acctNote=()=>mode==='db'?'Your account is tied to your Claude sign-in, so it follows you to any device. No password needed.':'Your account is saved in this browser. No password needed.';
+const cleanHandle=h=>String(h||'').trim().replace(/^@/,'').toLowerCase();
+const handleOk=h=>/^[a-z0-9._]{3,20}$/.test(h);
+function renderAccount(){const me=S.me;
+ $('mebtn').innerHTML=me&&safeImg(me.avatar)?`<img src="${esc(me.avatar)}" alt="">`:me?`<span style="display:grid;place-items:center;height:100%;font-weight:700">${esc(initials(me.name))}</span>`:'<svg viewBox="0 0 24 24" style="width:22px;margin:9px"><use href="#i-profile"/></svg>';
+ if(me)$('tdate').textContent+=' · Hi, '+me.name.split(' ')[0];
+ $('pcard').innerHTML=me?`${avHtml(me)}<div><h3 style="font-size:30px;margin:0">${esc(me.name)}</h3><p class="note" style="margin:2px 0 8px">@${esc(me.handle)}${me.pron?' · '+esc(me.pron):''} · Member since ${esc(new Date(me.since).toLocaleDateString(undefined,{month:'long',year:'numeric'}))}</p>${me.bio?`<p style="margin:0 0 10px">${esc(me.bio)}</p>`:''}<button class="btn p" data-go="editme">Edit profile</button></div>`
+ :`${avHtml(null)}<div><h3 style="font-size:26px;margin:0">Join FORME</h3><p class="note" style="margin:2px 0 10px">Create your account to keep your closet, looks and diary under your own profile.</p><button class="btn p" data-go="signup">Create your account</button></div>`}
+function showWelcome(step){if(S.me&&!step)return;if(!WS)WS={step:1,name:'',handle:'',pron:'',bio:'',aes:[],fit:[],form:'',sample:!S.items.length};if(step)WS.step=step;$('wel').hidden=false;document.body.style.overflow='hidden';wStep()}
+function hideWelcome(){if($('wel').hidden)return;$('wel').hidden=true;document.body.style.overflow='';requestAnimationFrame(moveInd)}
+function wChips(id,arr,key,multi){$(id).innerHTML=arr.map(a=>`<button type="button" class="chip" aria-pressed="${multi?WS[key].includes(a):WS[key]===a}">${esc(a)}</button>`).join('');[...$(id).children].forEach((b,i)=>b.onclick=()=>{const a=arr[i];if(multi){WS[key]=WS[key].includes(a)?WS[key].filter(x=>x!==a):[...WS[key],a]}else WS[key]=WS[key]===a?'':a;wChips(id,arr,key,multi)})}
+function avFields(cur){return `<div class="avpick"><span id="avp">${avHtml(cur,'s',WS.avUrl)}</span><div><button type="button" class="btn s" id="avb">${WS.avUrl||cur?.avatar?'Change photo':'Add a photo'}</button><input type="file" id="avf" accept="image/*" hidden><p class="note" style="margin:4px 0 0">Optional</p></div></div>`}
+function bindAv(cur){$('avb').onclick=()=>$('avf').click();$('avf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const bm=await createImageBitmap(f);const s=Math.min(bm.width,bm.height),c=document.createElement('canvas');c.width=c.height=400;c.getContext('2d').drawImage(bm,(bm.width-s)/2,(bm.height-s)/2,s,s,0,0,400,400);WS.avCv=c;WS.avBlob=await blobOf(c,'image/jpeg',.88);WS.avUrl=URL.createObjectURL(WS.avBlob);$('avp').innerHTML=avHtml(cur,'s',WS.avUrl)}catch{toast('Could not read that photo')}}}
+function idFields(v){return `<label for="w-name">Your name</label><input type="text" id="w-name" value="${esc(v.name||'')}" autocomplete="name" placeholder="Alex Rivera" required>
+ <label for="w-handle">Username</label><input type="text" id="w-handle" value="${esc(v.handle?'@'+v.handle:'')}" autocomplete="username" placeholder="@alexdresses" autocapitalize="none" spellcheck="false"><p class="note" id="w-herr" style="margin:4px 0 0">3–20 letters, numbers, dots or underscores.</p>
+ <div class="g2"><div><label for="w-pron">Pronouns</label><input type="text" id="w-pron" value="${esc(v.pron||'')}" placeholder="optional"></div><div><label for="w-bio">Style in a line</label><input type="text" id="w-bio" value="${esc(v.bio||'')}" maxlength="80" placeholder="optional"></div></div>`}
+function readId(){const name=$('w-name').value.trim(),handle=cleanHandle($('w-handle').value);
+ if(!name){$('w-name').focus();toast('Add your name');return null}
+ if(!handleOk(handle)){$('w-herr').textContent='Usernames are 3–20 letters, numbers, dots or underscores.';$('w-herr').style.color='var(--acc)';haptic('warn');$('w-handle').focus();return null}
+ return {name,handle,pron:$('w-pron').value.trim(),bio:$('w-bio').value.trim()}}
+function wStep(){const b=$('wbox');b.style.animation='none';void b.offsetWidth;b.style.animation='';const st=WS.step;
+ const dots=`<div class="steps" aria-label="Step ${st} of 3">${[1,2,3].map(i=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div>`;
+ if(st===1){b.innerHTML=`<img class="logo" src="logo.png" alt="FORME"><p style="text-align:center;font-weight:700;margin:0 0 4px">Personal style, digitized.</p><p class="note" style="text-align:center;margin:0 0 18px">Catalog your clothes, build looks from inspo, and let your AI stylist dress you from what you already own.</p>${dots}<div style="display:grid;gap:10px"><button class="btn p" id="w-go">Create your account</button><button class="btn s" id="w-skip">Explore first</button></div><p class="note" style="text-align:center;margin:14px 0 0">${acctNote()}</p>`;
+  $('w-go').onclick=()=>{WS.step=2;wStep()};$('w-skip').onclick=()=>{hideWelcome();WS=null}}
+ if(st===2){b.innerHTML=`${dots}<h3 style="font-size:28px">Create your account</h3><p class="note" style="margin:0 0 8px">This is your profile in FORME.</p>${avFields(null)}${idFields(WS)}<div class="row sp" style="margin-top:18px"><button class="btn s" id="w-back">Back</button><button class="btn p" id="w-next">Continue</button></div>`;
+  bindAv(null);$('w-back').onclick=()=>{WS.step=1;wStep()};$('w-next').onclick=()=>{const v=readId();if(!v)return;Object.assign(WS,v);WS.step=3;wStep()};$('w-name').focus()}
+ if(st===3){b.innerHTML=`${dots}<h3 style="font-size:28px">Your style, ${esc(WS.name.split(' ')[0])}</h3><p class="note" style="margin:0 0 4px">The stylist uses this every time. Change it whenever.</p><label>Aesthetics you love</label><div class="chips w" id="w-aes"></div><label>Fit</label><div class="chips w" id="w-fit"></div><label>Usual formality</label><div class="chips w" id="w-form"></div>${S.items.length?'':'<label class="row" style="margin-top:12px"><input type="checkbox" id="w-sample" '+(WS.sample?'checked':'')+' style="width:22px;height:22px"> Start with a sample closet to explore</label>'}<div class="row sp" style="margin-top:18px"><button class="btn s" id="w-back">Back</button><button class="btn p" id="w-done">Enter FORME</button></div>`;
+  wChips('w-aes',AES,'aes',1);wChips('w-fit',FIT,'fit',1);wChips('w-form',FORM,'form',0);
+  if($('w-sample'))$('w-sample').onchange=e=>WS.sample=e.target.checked;
+  $('w-back').onclick=()=>{WS.step=2;wStep()};$('w-done').onclick=wFinish}}
+async function wFinish(){const b=$('w-done');b.disabled=true;b.innerHTML='<span class="spin"></span> Setting up';
+ const me={kind:'me',id:'me',name:WS.name,handle:WS.handle,pron:WS.pron,bio:WS.bio,avatar:null,since:Date.now()};
+ if(WS.avBlob)me.avatar=await storeImg(WS.avBlob,WS.avCv,'image/jpeg');
+ await put(me);
+ if(WS.aes.length||WS.fit.length||WS.form)await put({...S.prefs,kind:'prefs',id:'prefs',aes:WS.aes,fit:WS.fit,form:WS.form,at:Date.now()});
+ renderPrefs();const smp=WS.sample&&!S.items.length;WS=null;hideWelcome();location.hash='today';
+ if(smp)await loadSample();toast('Welcome to FORME, '+me.name.split(' ')[0])}
+function editMe(){const me=S.me;if(!me)return showWelcome(2);WS={};
+ openSheet(`<form id="mform"><h3>Edit profile</h3>${avFields(me)}${idFields(me)}<div class="row" style="justify-content:flex-end;margin-top:18px"><button type="button" class="btn s" id="mc">Cancel</button><button class="btn p" id="ms">Save</button></div></form>`);
+ bindAv(me);$('mc').onclick=()=>{WS=null;closeSheet()};
+ $('mform').onsubmit=async e=>{e.preventDefault();const v=readId();if(!v)return;$('ms').disabled=true;let avatar=me.avatar;if(WS.avBlob)avatar=await storeImg(WS.avBlob,WS.avCv,'image/jpeg');WS=null;closeSheet();await put({...me,...v,avatar});toast('Profile saved')}}
+
+/* ================= global wiring ================= */
+async function loadSample(){if(S.items.length)return;const t=Date.now();for(const [i,s] of SAMPLE.entries()){const [name,cat,sub,color,cname,pattern,cut,style,season,brand]=s;await put({kind:'item',id:'s'+uid(),name,cat,sub,color,cname,pattern,cut,style:style.split(', '),season,brand,status:'available',photo:null,at:t-i,sample:true})}toast('Sample closet loaded. Delete pieces any time.')}
+document.addEventListener('click',e=>{const g=a=>e.target.closest('[data-'+a+']')?.dataset[a];let v;
+ if(v=g('go')){if(v==='signup')showWelcome(2);else if(v==='editme')editMe();else if(v==='scan'){location.hash='closet';itemSheet()}else if(v==='sample')loadSample();else if(v==='log')logSheet(null,location.hash==='#diary'?selD:today())}
+ if(v=g('step'))step(v,+e.target.closest('[data-step]').dataset.d);
+ if(v=g('lock')){locks[v]=!locks[v];renderCanvas()}
+ if(v=g('cat')){F.cat=v;renderCloset()}
+ if(v=g('edit'))itemSheet(byId(v));
+ if(v=g('fav')){const it=byId(v);put({...it,fav:!it.fav})}
+ if(v=g('styleit')){SLOTS.forEach(s=>locks[s.k]=false);const it=byId(v);const s=SLOTS.find(s=>s.cats.includes(it.cat));sel[s.k]=it.id;locks[s.k]=true;$('prompt').value='Build a look around my '+it.name;location.hash='atelier';seg('canvas');renderCanvas();generate()}
+ if(v=g('day')){selD=v;cm=pd(v);cm.setDate(1);location.hash='diary';renderDiary()}
+ if(v=g('cday')){selD=v;renderDiary()}
+ if(v=g('logplan')){const p=S.plans.find(x=>x.id===v);logSheet(null,p.date,{pieces:p.pieces,name:p.name,planId:p.id})}
+ if(v=g('openplan')){const p=S.plans.find(x=>x.id===v);planSheet(p.pieces,p.name,p)}
+ if(v=g('iopen'))inspoSheet(v);
+ if(v=g('eedit'))logSheet(S.entries.find(x=>x.id===v));
+ if(v=g('edel')){const en=S.entries.find(x=>x.id===v);del(en);toast('Entry deleted',()=>put(en))}});
+$('add').onclick=()=>itemSheet();
+function render(){wearStats();renderToday();renderCloset();renderCanvas();renderBook();renderDiary();renderInsights();renderInspo();renderAccount();
+ $('store').textContent=mode==='db'?'Saved to your account and synced across your devices.':'Saved in this browser only.'}
+
+/* ================= preloader ================= */
+const PRE={t0:performance.now(),done:new Set(),ended:false};
+document.body.style.overflow='hidden';
+function preStep(k,msg){if(PRE.ended||PRE.done.has(k))return;PRE.done.add(k);$('pbar').style.transform=`scaleX(${Math.max(.08,PRE.done.size/3)})`;if(msg)$('pmsg').textContent=msg;if(PRE.done.size>=3)preEnd()}
+function preEnd(){if(PRE.ended)return;PRE.ended=true;$('pbar').style.transform='scaleX(1)';$('pmsg').textContent='Ready';const wait=Math.max(250,1500-(performance.now()-PRE.t0));
+ setTimeout(()=>{const p=$('pre');p.classList.add('bye');if($('wel').hidden)document.body.style.overflow='';setTimeout(()=>{p.remove();moveInd()},850)},wait)}
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>preStep('fonts','Opening your closet'));
+{const l=$('plogo');if(l.complete)preStep('logo');else{l.onload=l.onerror=()=>preStep('logo')}}
+setTimeout(preEnd,4500);
+$('hapt').checked=hapOn;
+$('haptn').textContent=canVibe?'Works on this device.':isIOS?'On iPhone, haptics need iOS 18 or later.':'This device or browser has no vibration, so nothing will happen here.';
+$('hapt').onchange=e=>{hapOn=e.target.checked;try{localStorage.setItem('forme.haptics',hapOn?'on':'off')}catch{}if(hapOn)haptic('success')};
+/* ================= boot ================= */
+loadLocal();render();renderPrefs();route();
+if(!window.claude?.use){preStep('data','Closet ready');if(!S.me)showWelcome()}else setTimeout(()=>{preStep('data','Closet ready');if(!synced&&!S.me)showWelcome()},2600);
+(async()=>{const C=window.claude;if(!C?.use)return;
+ C.use('sample').then(async s=>{sample=s;if(s){try{imgAI=!!(await s.limits()).images}catch{}}}).catch(()=>{});
+ C.use('assets').then(a=>{assets=a}).catch(()=>{});
+ C.use('downloads').then(d=>{downloads=d}).catch(()=>{});
+ try{const [d,u]=await Promise.all([C.use('db'),C.use('user')]);if(!d||!u)return;const id=await u.id();if(!id)return;
+  dbx=d;base='data/users/'+id;
+  d.collection(base).onSnapshot(sn=>{mode='db';const N={items:[],looks:[],entries:[],plans:[],inspos:[],prefs:{},me:null};
+   sn.docs.forEach(x=>{const v={...x.data()};v.id=v.id||x.id;if(v.kind==='prefs')N.prefs=v;else if(v.kind==='me')N.me=v;else if(ARR[v.kind])N[ARR[v.kind]].push(v)});
+   Object.assign(S,N);preStep('data','Closet synced');const first=!synced;synced=true;render();if(first)renderPrefs();S.me?hideWelcome():first&&showWelcome()},()=>{})}catch{}})();
+}
+</script>
+</body>
+</html>
